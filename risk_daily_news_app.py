@@ -106,6 +106,9 @@ MF_QUERIES = [
     "NBFC rating downgrade India",
     "NBFC unsecured loans India",
     "gold loan NBFC India",
+    "RBI model risk management guidance",
+    "RBI risk management guidelines NBFC",
+    "NBFC risk management framework India",
 ]
 
 CLIMATE_QUERIES = [
@@ -603,8 +606,10 @@ CLIM_MED_RE = re.compile(
 )
 REGULATORY_RE = re.compile(
     r"\brbi\b|reserve bank|master direction|circular|guideline|regulat|framework|"
-    r"supervisory|penalt|mfin|sa-?dhan|sidbi|nabard|ministry of finance|sebi",
+    r"supervisory|penalt|mfin|sa-?dhan|sidbi|nabard|ministry of finance|sebi|"
+    r"risk management|model risk|\bmrm\b|risk framework|risk governance",
     re.I,
+
 )
 NUMBER_RE = re.compile(
     r"(?:₹|rs\.?|inr)\s?[\d,]+(?:\.\d+)?\s?(?:lakh crore|crore|cr\b|lakh|billion|million)?|"
@@ -2072,6 +2077,111 @@ REG_KEY_RULES = [
     ("Prepayment penalty", "Not allowed", "Microfinance loans - MD 2022"),
     ("Bureau reporting", "Fortnightly", "From 01-Jan-2025"),
 ]
+# =============================================================================
+# PATCH: Risk-management regulations for the RBI Regulations Library
+# Paste this block in risk_daily_news_app.py directly BELOW the REG_KEY_RULES list
+# (and ABOVE "RBI_FEEDS = {"). Nothing else in the existing list is changed.
+# =============================================================================
+REG_CATEGORIES.append("Risk management")
+RISK_KEYWORD_RE = re.compile(r"\brisks?\b|risk management|\bmrm\b|model", re.I)
+
+RBI_REGULATIONS += [
+    {
+        "date": "2026-12-03", "issuer": "RBI", "category": "Risk management",
+        "title": "Guidance on Regulatory Principles for Model Risk Management, 2026 (final)",
+        "ref": "RBI Press Release 2026-2027/1635", "applies": "Banks, UCBs, AIFIs, NBFCs incl. HFCs, ARCs, CICs",
+        "status": "In force",
+        "provisions": [
+            "Board-approved Model Risk Management (MRM) Policy covering all models - internal, third-party and AI/ML",
+            "Risk-based model tiering, central model inventory (active and decommissioned models)",
+            "Independent validation before deployment, incl. third-party models; ongoing monitoring",
+            "AI safeguards: kill switches, human oversight, controls for generative / agentic AI; chatbots and face recognition count as models",
+            "Fixed-rule pass/fail checks are not 'models'; PD / propensity-to-repay scorecards are",
+        ],
+        "impact": "Our credit scorecards, early-warning / fraud models and any AI tools need an MRM policy, inventory and independent validation. Reported effective date: 01-Apr-2027 - confirm in the RBI text.",
+        "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64113",
+    },
+    {
+        "date": "2026-06-24", "issuer": "RBI", "category": "Risk management",
+        "title": "Draft Guidance on Regulatory Principles for Model Risk Management",
+        "ref": "RBI Press Release 2026-2027/528", "applies": "All REs incl. NBFCs, ARCs, CICs", "status": "Superseded",
+        "provisions": [
+            "Holistic model-lifecycle expectations for all models incl. AI/ML and third-party models",
+            "Comments invited till 24-Jul-2026",
+        ],
+        "impact": "Replaced by the final MRM Guidance of 03-Dec-2026.",
+        "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63006",
+    },
+    {
+        "date": "2025-08-13", "issuer": "RBI", "category": "Risk management",
+        "title": "Report of the Committee on Framework for Responsible and Ethical Enablement of AI (FREE-AI)",
+        "ref": "Committee report", "applies": "Financial sector (advisory)", "status": "Historic",
+        "provisions": [
+            "Recommendations on responsible and ethical use of AI in finance",
+            "Fed into the 2026 Model Risk Management Guidance",
+        ],
+        "impact": "Background for AI governance; the binding expectations are in the MRM Guidance 2026.",
+        "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63006",
+    },
+    {
+        "date": "2024-08-05", "issuer": "RBI", "category": "Risk management",
+        "title": "Draft Regulatory Principles for Management of Model Risks in Credit",
+        "ref": "Draft circular", "applies": "Banks & NBFCs", "status": "Superseded",
+        "provisions": [
+            "First RBI draft on governance of credit models (scoring, pricing, provisioning)",
+        ],
+        "impact": "Widened into the all-model MRM Guidance (draft Jun-2026, final Dec-2026).",
+        "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63006",
+    },
+    {
+        "date": "2025-11-28", "issuer": "RBI", "category": "Risk management",
+        "title": "RBI (NBFCs - Credit Risk Management) Directions, 2025",
+        "ref": "RBI/DOR/2025-26/350 DOR.CRE.REC.No.269/07-02-008/2025-26", "applies": "NBFCs", "status": "In force (amended)",
+        "provisions": [
+            "Board-approved credit policies and credit-risk evaluation standards",
+            "Regulatory restrictions on lending; CDS use by NBFCs; LEI for borrowers; CERSAI filing",
+            "Updated as on 01-Jul-2026",
+        ],
+        "impact": "The consolidated credit-risk rulebook - base reference for credit policy, underwriting and concentration limits.",
+        "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12954",
+    },
+    {
+        "date": "2025-11-28", "issuer": "RBI", "category": "Risk management",
+        "title": "RBI (NBFCs - Managing Risks in Outsourcing) Directions, 2025",
+        "ref": "Part of Nov-2025 consolidation", "applies": "NBFCs", "status": "In force",
+        "provisions": [
+            "Board policy and risk assessment for outsourced activities (incl. collection / recovery agents, IT)",
+            "NBFC remains accountable for the outsourced service provider",
+        ],
+        "impact": "Covers third-party and vendor risk - links with the MRM rule that vendor models need validation.",
+        "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx",
+    },
+    {
+        "date": "2023-11-07", "issuer": "RBI", "category": "Risk management",
+        "title": "Master Direction on Information Technology Governance, Risk, Controls and Assurance Practices",
+        "ref": "Department of Supervision MD", "applies": "Banks, Middle / Upper / Top layer NBFCs, CICs", "status": "In force",
+        "provisions": [
+            "Board-level IT strategy and IT / information-security risk management",
+            "Business continuity, DR drills, vulnerability and access controls",
+        ],
+        "impact": "IT and cyber risk baseline; not repealed by the 2025 consolidation. Confirm date / applicability on rbi.org.in.",
+        "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx",
+    },
+    {
+        "date": "2024-02-28", "issuer": "RBI", "category": "Risk management",
+        "title": "Draft Disclosure Framework on Climate-related Financial Risks, 2024",
+        "ref": "RBI/2023-24/ DOR.SFG.REC./30.01.021/2023-24 (draft)", "applies": "SCBs, Tier-IV UCBs, AIFIs, Top & Upper layer NBFCs",
+        "status": "Historic",
+        "provisions": [
+            "Disclosures on governance, strategy, risk management, metrics & targets (TCFD-aligned)",
+            "Physical and transition climate risks to be integrated into risk management",
+        ],
+        "impact": "Direct only for Upper-layer NBFCs, but physical climate risk (floods, drought) is core to JLG portfolios. Check rbi.org.in for the final version.",
+        "url": "https://www.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=4393",
+    },
+]
+
+REG_KEY_RULES.append(("Model risk management", "Board MRM policy", "All models incl. AI - Guidance 03-Dec-2026"))
 
 RBI_FEEDS = {
     "RBI Notifications": "https://www.rbi.org.in/notifications_rss.xml",
@@ -2079,6 +2189,7 @@ RBI_FEEDS = {
 }
 RBI_RELEVANT_RE = re.compile(
     r"nbfc|non-?banking|micro\s?-?financ|\bmfi|master direction|directions?,? 20|fair practice|"
+    r"\brisks?\b|risk management|model risk|guidance|"
     r"kyc|digital lending|co-?lending|penal|key facts|credit information|scale based|"
     r"priority sector|risk weight|recovery|gold|monetary policy|regulat|penalty|imposes|cancels|certificate of registration",
     re.I,
@@ -2777,12 +2888,15 @@ with tab_rbi_lib:
         chosen_reg_status = f2.multiselect("Status", list(REG_STATUS_STYLE.keys()), default=[], key="reg_status", placeholder="All statuses")
         chosen_era = f3.selectbox("Era", ["All", "New (2022 onwards)", "Legacy (before 2022)"], key="reg_era")
         reg_search = f4.text_input("Search regulations", key="reg_search", placeholder="qualifying assets, KFS, fraud...")
-
+        risk_only = st.toggle("⚠️ Risk management only", value=False, key="reg_risk_only")
         reg_view = reg_df.copy()
         if chosen_reg_cat:
             reg_view = reg_view[reg_view["category"].isin(chosen_reg_cat)]
         if chosen_reg_status:
             reg_view = reg_view[reg_view["status"].isin(chosen_reg_status)]
+        if risk_only:
+            reg_view = reg_view[(reg_view["title"] + " " + reg_view["category"] + " " + reg_view["impact"] + " "
+                       + reg_view["provisions"].apply(" ".join)).str.contains(RISK_KEYWORD_RE)]
         if chosen_era != "All":
             reg_view = reg_view[reg_view["era"] == chosen_era]
         if reg_search:
