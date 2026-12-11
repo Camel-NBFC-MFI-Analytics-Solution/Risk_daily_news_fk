@@ -7,6 +7,8 @@ News about other countries (with no India link) is excluded; every India story i
 Extra tab: village / local news from regional-language media (Hindi, Marathi, Tamil,
 Telugu, Kannada, Bengali, Odia, Gujarati, Malayalam, Punjabi) - India-only.
 Extra tab: Live TV & Headlines from India's big news channels (India news only).
+Extra tab: RBI Regulations Library - legacy and current microfinance / NBFC rulebook (management view).
+Extra tab: MFIN Industry Data - microfinance industry performance from open sources (with source links).
 
 Install:
     pip install streamlit pandas openpyxl reportlab
@@ -1373,143 +1375,191 @@ def to_pdf_bytes(frame: pd.DataFrame, now: datetime) -> bytes | None:
 # -----------------------------------------------------------------------------
 CSS = r"""
 <style>
+/* ================= MIDNIGHT EMERALD (same as .html dashboard) ================= */
 :root{
-  --navy:#0b1f3a;--navy2:#143a66;--blue:#1f5fa8;--cyan:#0e7490;--green:#0f9d72;
-  --amber:#d97706;--orange:#ea580c;--red:#dc2626;--purple:#7c3aed;--ink:#152238;
-  --muted:#64748b;--line:#dde5ef;--soft:#f4f7fb;--card:#ffffff;
-  --saffron:#ff9933;--india:#138808;
+ --navy:#0B1F33;--navy2:#0E3A4A;--em:#0F766E;--em2:#14B8A6;--mint:#E6F6F3;--gold:#F5B942;
+ --blue:#2563EB;--cyan:#0E7490;--green:#047857;--amber:#D97706;--orange:#EA580C;--red:#DC2626;--purple:#7C3AED;
+ --ink:#0F172A;--ink2:#334155;--muted:#5B6B80;--line:#E2E8F0;--soft:#F3F6F8;--card:#FFFFFF;
+ --sh:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.07);
+ --sh2:0 14px 30px rgba(15,118,110,.18);
+ --grad:linear-gradient(120deg,#0B1F33 0%,#0F766E 100%);
+ --font:"Segoe UI Variable Text","Segoe UI",Inter,"Noto Sans","Nirmala UI",Arial,sans-serif;
 }
-html,body,[class*="css"]{font-family:Inter,"Segoe UI","Noto Sans","Nirmala UI",Arial,sans-serif;color:var(--ink)}
-.stApp{background:radial-gradient(1200px 400px at 85% -10%,#dbeafe55,transparent),linear-gradient(180deg,#eef3f9 0,#f7f9fc 30rem)}
+html,body,[class*="css"]{font-family:var(--font);color:var(--ink)}
+.stApp{background:var(--soft)}
 
 /* full page width; keep sidebar toggle, hide deploy/menu clutter */
-.block-container{max-width:100%!important;padding:3.2rem 2.2rem 2rem 2.2rem!important}
-header[data-testid="stHeader"]{background:rgba(238,243,249,.82);backdrop-filter:blur(8px);border-bottom:1px solid #e2e8f0}
+.block-container{max-width:100%!important;padding:3rem 2rem 2rem 2rem!important}
+header[data-testid="stHeader"]{background:rgba(243,246,248,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 [data-testid="stToolbarActions"],[data-testid="stAppDeployButton"],[data-testid="stMainMenu"],#MainMenu,
 [data-testid="stDecoration"],footer{display:none!important}
+iframe{border:0!important}
 
-/* sidebar */
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#ffffff 0,#f1f5fb 100%);border-right:1px solid var(--line)}
-[data-testid="stSidebar"] .block-container{padding-top:1.25rem!important}
-[data-testid="stSidebar"] h2{font-size:1.05rem;color:#fff;background:linear-gradient(120deg,var(--navy),var(--navy2));padding:10px 14px;border-radius:12px;letter-spacing:.01em}
+/* ================= SIDEBAR ================= */
+[data-testid="stSidebar"]{background:#FFFFFF;border-right:1px solid var(--line)}
+[data-testid="stSidebar"] .block-container{padding-top:1.2rem!important}
+[data-testid="stSidebar"] h2{font-size:1.05rem;font-weight:800;color:#fff;background:var(--grad);padding:11px 14px;border-radius:12px;
+ border-bottom:3px solid var(--gold);box-shadow:var(--sh)}
 
-/* hero */
-.hero{position:relative;overflow:hidden;background:linear-gradient(118deg,#0b1f3a 0%,#143a66 55%,#0e7490 100%);color:#fff;border-radius:20px;padding:28px 32px 26px;box-shadow:0 18px 40px rgba(11,31,58,.22);margin-bottom:16px}
-.hero:before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:linear-gradient(90deg,var(--saffron) 0 33.3%,#ffffff 33.3% 66.6%,var(--india) 66.6% 100%)}
-.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-110px;top:-150px;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,.02))}
-.hero-row{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;position:relative;z-index:2}
-.hero-title{font-size:2.05rem;font-weight:800;letter-spacing:-.03em;margin:0 0 6px}
-.hero-sub{font-size:.95rem;color:#dbe8f7}
-.hero-time{font-size:.85rem;color:#c3d4ea;margin-top:10px;font-weight:600}
-.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.hero-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 11px;font-size:.74rem;font-weight:600;color:#eaf2fb}
-.live-pill{white-space:nowrap;background:rgba(15,157,114,.22);border:1px solid rgba(134,239,172,.45);border-radius:999px;padding:8px 13px;font-size:.78rem;font-weight:800;color:#dcfce7}
-.live-pill .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:6px;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pulse 1.8s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+/* ================= KPI CARDS (clear, readable) ================= */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:6px 0 16px}
+.metric-card{height:100%;position:relative;border:1px solid var(--line);border-top:4px solid var(--accent,#0F766E);
+ border-radius:16px;padding:14px 16px 13px;background:#fff;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.metric-card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.metric-label{font-size:.74rem;color:var(--ink2);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.metric-value{font-family:"Segoe UI Variable Display","Segoe UI",Inter,Arial,sans-serif;font-size:2rem;line-height:1.15;font-weight:800;
+ color:var(--accent,var(--ink));margin-top:6px;letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums}
+.metric-note{font-size:.74rem;color:var(--muted);margin-top:4px;font-weight:600}
 
-/* KPI cards - responsive grid */
-.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px}
-.metric-card{height:100%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 15px;box-shadow:0 6px 18px rgba(15,34,56,.06);position:relative;overflow:hidden;transition:transform .15s ease}
-.metric-card:hover{transform:translateY(-2px)}
-.metric-card:before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:var(--accent,#1f5fa8)}
-.metric-card:after{content:"";position:absolute;right:-26px;bottom:-26px;width:80px;height:80px;border-radius:50%;background:var(--accent,#1f5fa8);opacity:.07}
-.metric-label{font-size:.7rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
-.metric-value{font-size:1.75rem;line-height:1.1;font-weight:800;color:var(--accent,var(--ink));margin-top:6px}
-.metric-note{font-size:.7rem;color:#8492a6;margin-top:4px}
+/* ================= RISK WIRE - line by line ================= */
+.wire{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+ margin:0 0 18px;box-shadow:var(--sh)}
+.wire-label{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 18px;font-size:.74rem;font-weight:900;letter-spacing:.14em;
+ color:#fff;background:var(--grad);border-right:3px solid var(--gold)}
+.wire-dot{width:8px;height:8px;border-radius:50%;background:#F87171;animation:wpulse 1.6s infinite}
+@keyframes wpulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.8)}70%{box-shadow:0 0 0 8px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+.wire-window{position:relative;flex:1 1 auto;min-width:0;height:46px;overflow:hidden}
+.wire-roll{animation-name:wireRoll;animation-timing-function:ease-in-out;animation-iteration-count:infinite;will-change:transform}
+.wire:hover .wire-roll,.wire:hover .wire-bar{animation-play-state:paused}
+.wire-line{display:flex;align-items:center;gap:12px;height:46px;padding:0 18px;text-decoration:none!important;white-space:nowrap;overflow:hidden}
+.wire-n{flex:0 0 auto;font-size:.72rem;font-weight:800;color:var(--em);font-variant-numeric:tabular-nums;background:var(--mint);
+ border-radius:6px;padding:2px 7px}
+.wire-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--navy);font-size:.92rem;font-weight:700}
+.wire-line:hover .wire-t{color:var(--em);text-decoration:underline}
+.wire-src{flex:0 0 auto;font-size:.74rem;color:var(--muted);font-weight:600}
+.wire-bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--em2));animation:wbar 4s linear infinite}
+@keyframes wbar{from{width:0}to{width:100%}}
+.tick-sev{flex:0 0 auto;padding:2px 9px;border-radius:999px;font-size:.64rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.tick-sev.Critical{background:#DC2626;color:#fff}.tick-sev.High{background:#FFEDD5;color:#9A3412}
+.tick-sev.Watch{background:#FEF3C7;color:#92400E}.tick-sev.Information{background:#D1FAE5;color:#047857}
 
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 12px;padding-bottom:8px;border-bottom:2px solid #e6edf5}
-.section-title{font-size:1.3rem;font-weight:800;color:var(--navy);margin:0}
-.section-kicker{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:3px}
-.section-note{font-size:.78rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+/* ================= TABS (spaced, works on old + new Streamlit) ================= */
+.stTabs [data-baseweb="tab-list"],.stTabs [role="tablist"]{gap:8px!important;background:#fff;border:1px solid var(--line);
+ border-radius:14px;padding:8px!important;box-shadow:var(--sh);flex-wrap:wrap;margin-bottom:6px}
+.stTabs [data-baseweb="tab"],.stTabs [role="tablist"] > button,.stTabs button[role="tab"]{
+ height:auto!important;min-height:40px!important;padding:8px 18px!important;margin:0!important;border-radius:10px!important;
+ background:#F6F8FA!important;border:1px solid var(--line)!important;color:var(--navy)!important;
+ transition:background .18s,transform .15s,box-shadow .18s}
+.stTabs [data-baseweb="tab"]:hover,.stTabs button[role="tab"]:hover{background:var(--mint)!important;border-color:#BCE7DF!important;transform:translateY(-1px)}
+.stTabs [data-baseweb="tab"] p,.stTabs button[role="tab"] p{font-size:.86rem!important;font-weight:700!important;margin:0!important;white-space:nowrap}
+.stTabs [aria-selected="true"],.stTabs button[role="tab"][aria-selected="true"]{background:var(--grad)!important;border-color:transparent!important;
+ box-shadow:0 6px 16px rgba(15,118,110,.30)}
+.stTabs [aria-selected="true"] p{color:#fff!important}
+.stTabs [data-baseweb="tab-highlight"],.stTabs [data-baseweb="tab-border"]{display:none!important}
 
-.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 12px}
-.summary-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px;box-shadow:0 5px 16px rgba(15,34,56,.05)}
-.summary-card .num{font-size:1.8rem;font-weight:800}
-.summary-card .label{font-size:.8rem;color:var(--muted);font-weight:650}
+/* ================= SECTION HEADERS ================= */
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 12px;
+ padding-bottom:8px;border-bottom:1px solid var(--line)}
+.section-title{font-size:1.32rem;font-weight:800;color:var(--navy);margin:0;padding-left:10px;border-left:4px solid var(--em2)}
+.section-kicker{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--em);margin:0 0 3px 14px}
+.section-note{font-size:.78rem;color:var(--ink2);font-weight:600;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+/* ================= SUMMARY CARDS ================= */
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 12px}
+.summary-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px 18px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.summary-card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.summary-card .num{font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif;font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.summary-card .label{font-size:.84rem;color:var(--ink2);font-weight:700}
 .summary-card.red{border-top:4px solid var(--red)}.summary-card.red .num{color:var(--red)}
 .summary-card.orange{border-top:4px solid var(--orange)}.summary-card.orange .num{color:var(--orange)}
-.summary-card.blue{border-top:4px solid var(--blue)}.summary-card.blue .num{color:var(--blue)}
+.summary-card.blue{border-top:4px solid var(--em)}.summary-card.blue .num{color:var(--em)}
 
-.news-card{background:var(--card);border:1px solid var(--line);border-left:5px solid #94a3b8;border-radius:16px;padding:15px 17px;margin:0 0 12px;box-shadow:0 5px 18px rgba(15,34,56,.055);transition:transform .15s ease,box-shadow .15s ease}
-.news-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(15,34,56,.11)}
-.news-card.Critical{border-left-color:var(--red);background:linear-gradient(90deg,#fff5f5 0,#fff 30%)}
-.news-card.High{border-left-color:var(--orange);background:linear-gradient(90deg,#fff8f1 0,#fff 30%)}
+/* ================= NEWS CARDS ================= */
+.news-card{background:var(--card);border:1px solid var(--line);border-left:5px solid #94A3B8;border-radius:16px;padding:15px 17px;
+ margin:0 0 12px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.news-card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.news-card.Critical{border-left-color:var(--red);background:linear-gradient(90deg,#FFF1F2 0,#fff 32%)}
+.news-card.High{border-left-color:var(--orange);background:linear-gradient(90deg,#FFF7ED 0,#fff 32%)}
 .news-card.Watch{border-left-color:var(--amber)}
-.news-card.Information{border-left-color:var(--green)}
+.news-card.Information{border-left-color:var(--em2)}
 .news-card.local{border-left-color:var(--purple)}
-.news-card.local.alert{border-left-color:var(--red);background:linear-gradient(90deg,#fff5f5 0,#fff 30%)}
-.news-card.live{border-left-color:var(--blue)}
-.news-card.live.breaking{border-left-color:var(--red);background:linear-gradient(90deg,#fff5f5 0,#fff 30%)}
-.card-top{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
-.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:.66rem;line-height:1.25;font-weight:800;background:#edf2f7;color:#42526a;border:1px solid #e1e8f0}
-.pill.score-Critical{background:#fee2e2;color:#991b1b;border-color:#fecaca}
-.pill.score-High{background:#ffedd5;color:#9a3412;border-color:#fed7aa}
-.pill.score-Watch{background:#fef3c7;color:#92400e;border-color:#fde68a}
-.pill.score-Information{background:#dcfce7;color:#166534;border-color:#bbf7d0}
-.pill.reg{background:#ede9fe;color:#5b21b6;border-color:#ddd6fe}
-.pill.climate{background:#cffafe;color:#155e75;border-color:#a5f3fc}
-.pill.source{background:#e0f2fe;color:#075985;border-color:#bae6fd}
-.pill.multi{background:#f3e8ff;color:#6b21a8;border-color:#e9d5ff}
-.pill.lang{background:#f3e8ff;color:#6b21a8;border-color:#e9d5ff}
-.pill.channel{background:#0b1f3a;color:#fff;border-color:#0b1f3a}
-.pill.breaking{background:#dc2626;color:#fff;border-color:#dc2626}
-.pill.impact-High{background:#fee2e2;color:#991b1b}.pill.impact-Medium{background:#ffedd5;color:#9a3412}.pill.impact-Low{background:#dcfce7;color:#166534}
-.news-title{display:block;color:#0f2a4f!important;text-decoration:none!important;font-size:1rem;line-height:1.5;font-weight:800;margin-bottom:8px}
-.news-title:hover{color:#1d4ed8!important}
-.card-meta{color:var(--muted);font-size:.74rem;line-height:1.45;margin-bottom:8px}
-.card-meta strong{color:#334155}
-.card-meta a{color:var(--blue)!important;font-weight:700;text-decoration:none}
-.card-summary{font-size:.8rem;line-height:1.55;color:#526074;margin:6px 0 9px}
+.news-card.local.alert{border-left-color:var(--red);background:linear-gradient(90deg,#FFF1F2 0,#fff 32%)}
+.news-card.live{border-left-color:var(--em)}
+.news-card.live.breaking{border-left-color:var(--red);background:linear-gradient(90deg,#FFF1F2 0,#fff 32%)}
+.card-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:.68rem;line-height:1.25;font-weight:800;
+ background:#F1F5F9;color:#334155;border:1px solid #E2E8F0;font-variant-numeric:tabular-nums}
+.pill.score-Critical{background:#FEE2E2;color:#991B1B;border-color:#FECACA}
+.pill.score-High{background:#FFEDD5;color:#9A3412;border-color:#FED7AA}
+.pill.score-Watch{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+.pill.score-Information{background:#D1FAE5;color:#065F46;border-color:#A7F3D0}
+.pill.reg{background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE}
+.pill.climate{background:#CCFBF1;color:#115E59;border-color:#99F6E4}
+.pill.source{background:#E6F6F3;color:#0B3B36;border-color:#BCE7DF}
+.pill.multi,.pill.lang{background:#F3E8FF;color:#6B21A8;border-color:#E9D5FF}
+.pill.channel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill.breaking{background:var(--red);color:#fff;border-color:var(--red)}
+.pill.impact-High{background:#FEE2E2;color:#991B1B}.pill.impact-Medium{background:#FFEDD5;color:#9A3412}.pill.impact-Low{background:#D1FAE5;color:#065F46}
+.news-title{display:block;color:var(--navy)!important;text-decoration:none!important;font-size:1.02rem;line-height:1.5;font-weight:800;margin-bottom:8px}
+.news-title:hover{color:var(--em)!important}
+.card-meta{color:var(--muted);font-size:.76rem;line-height:1.45;margin-bottom:8px}
+.card-meta strong{color:var(--ink2)}
+.card-meta a{color:var(--em)!important;font-weight:700;text-decoration:none}
+.card-summary{font-size:.82rem;line-height:1.55;color:#475569;margin:6px 0 9px}
 .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tag{display:inline-block;border-radius:7px;padding:3px 7px;font-size:.66rem;font-weight:700;background:#f1f5f9;color:#475569}
-.tag.number{background:#e8eef9;color:#1e3a8a}.tag.state{background:#ecfdf5;color:#065f46}
-.tag.company{background:#fff7ed;color:#9a3412}.tag.material{background:#f5f3ff;color:#5b21b6}
+.tag{display:inline-block;border-radius:7px;padding:3px 8px;font-size:.68rem;font-weight:700;background:#F1F5F9;color:#334155}
+.tag.number{background:#E6F6F3;color:#0B3B36}.tag.state{background:#ECFDF5;color:#065F46}
+.tag.company{background:#FFF7ED;color:#9A3412}.tag.material{background:#F5F3FF;color:#5B21B6}
 
-.tv-card{background:#0b1f3a;border-radius:16px;padding:10px 10px 8px;margin-bottom:14px;box-shadow:0 10px 24px rgba(11,31,58,.18)}
-.tv-head{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;font-size:.9rem;margin:0 4px 8px}
-.tv-head .on{background:#dc2626;border-radius:6px;padding:2px 8px;font-size:.66rem;letter-spacing:.05em}
-.tv-head a{color:#9cc3f0!important;font-size:.72rem;text-decoration:none}
+/* ================= LIVE TV ================= */
+.tv-card{background:var(--grad);border-bottom:3px solid var(--gold);border-radius:14px;padding:9px 12px;margin-bottom:10px;box-shadow:var(--sh)}
+.tv-head{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;font-size:.92rem}
+.tv-head .on{background:var(--red);border-radius:6px;padding:2px 8px;font-size:.66rem;letter-spacing:.05em}
+.tv-head a{color:#A7F3D0!important;font-size:.74rem;text-decoration:none;font-weight:700}
 
-.insight{background:linear-gradient(135deg,#eef5ff,#f8fbff);border:1px solid #cfe0f5;border-left:4px solid var(--blue);border-radius:14px;padding:14px 16px;margin:8px 0}
-.insight strong{color:#12355b}.insight p{font-size:.82rem;color:#526074;margin:5px 0 0}
-.alert-box{border:1px solid #fed7aa;border-left:4px solid var(--orange);background:#fff7ed;border-radius:14px;padding:13px 15px;color:#9a3412;font-size:.84rem;margin:8px 0}
-.ok-box{border:1px solid #bbf7d0;border-left:4px solid var(--green);background:#f0fdf4;border-radius:14px;padding:13px 15px;color:#166534;font-size:.84rem;margin:8px 0}
+/* ================= INFO BOXES ================= */
+.insight{background:var(--mint);border:1px solid #BCE7DF;border-left:4px solid var(--em);border-radius:14px;padding:14px 16px;margin:8px 0}
+.insight strong{color:var(--navy)}.insight p{font-size:.84rem;color:#475569;margin:5px 0 0}
+.alert-box{border:1px solid #FED7AA;border-left:4px solid var(--orange);background:#FFF7ED;border-radius:14px;padding:13px 15px;color:#9A3412;font-size:.86rem;margin:8px 0}
+.ok-box{border:1px solid #A7F3D0;border-left:4px solid var(--green);background:#ECFDF5;border-radius:14px;padding:13px 15px;color:#065F46;font-size:.86rem;margin:8px 0}
 
-.company-card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:16px;padding:14px 15px;margin-bottom:12px;box-shadow:0 5px 16px rgba(15,34,56,.05)}
-.company-name{font-weight:800;color:var(--navy);font-size:1rem}
+/* ================= COMPANY CARDS ================= */
+.company-card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--em);border-radius:16px;padding:14px 15px;margin-bottom:12px;
+ box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.company-card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.company-name{font-weight:800;color:var(--navy);font-size:1.02rem}
 .company-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-.mini-stat{background:#f4f7fb;border-radius:10px;padding:7px;text-align:center}
-.mini-stat b{display:block;font-size:1rem;color:#1e3a5f}.mini-stat span{font-size:.62rem;color:var(--muted)}
+.mini-stat{background:var(--soft);border-radius:10px;padding:8px;text-align:center}
+.mini-stat b{display:block;font-size:1.1rem;color:var(--em);font-variant-numeric:tabular-nums}.mini-stat span{font-size:.66rem;color:var(--muted);font-weight:600}
 
-.footer{margin-top:28px;background:linear-gradient(120deg,#0b1f3a,#143a66);border-radius:18px;padding:22px 24px;color:#dce7f4;text-align:center;position:relative;overflow:hidden}
-.footer:before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,var(--saffron) 0 33.3%,#ffffff 33.3% 66.6%,var(--india) 66.6% 100%)}
-.footer b{color:#fff}.footer .small{font-size:.74rem;color:#aebed2;margin-top:6px;line-height:1.6}
+/* ================= FOOTER ================= */
+.footer{margin-top:28px;border-radius:18px;padding:22px 24px;color:#E2E8F0;text-align:center;border-top:4px solid var(--gold);
+ background:linear-gradient(115deg,#0B1F33 0%,#0E3A4A 30%,#0F766E 60%,#0E7490 80%,#0B1F33 100%);background-size:300% 300%;
+ animation:fshift 14s ease-in-out infinite}
+@keyframes fshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.footer b{color:#fff}.footer .small{font-size:.76rem;color:#CDE7E2;margin-top:6px;line-height:1.6}
 
-/* tabs */
-.stTabs [data-baseweb="tab-list"]{gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 5px 16px rgba(15,34,56,.05);overflow-x:auto;flex-wrap:wrap}
-.stTabs [data-baseweb="tab"]{height:36px;border-radius:10px;padding:0 13px;font-size:.78rem;font-weight:700;color:#526074;background:transparent}
-.stTabs [data-baseweb="tab"]:hover{background:#f1f5f9}
-.stTabs [aria-selected="true"]{background:linear-gradient(120deg,var(--navy),var(--navy2))!important}
-.stTabs [aria-selected="true"] p{color:#fff!important}
-.stTabs [data-baseweb="tab-highlight"],.stTabs [data-baseweb="tab-border"]{display:none}
-
-/* widgets */
+/* ================= WIDGETS / BUTTONS ================= */
 [data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.stDownloadButton button,.stButton button{border-radius:10px;font-weight:700;border:1px solid #cbd8e6;min-height:38px}
-.stButton button[kind="primary"]{background:linear-gradient(120deg,var(--blue),var(--cyan));border:none;color:#fff}
-.stButton button:hover,.stDownloadButton button:hover{border-color:#1f5fa8;color:#1d4ed8}
-.stButton button[kind="primary"]:hover{color:#fff;filter:brightness(1.08)}
-span[data-baseweb="tag"]{background:#1f5fa8!important;color:#fff!important;border-radius:7px!important}
-.stSelectbox label,.stMultiSelect label,.stTextInput label,.stSlider label,.stFileUploader label{font-size:.76rem!important;font-weight:700!important;color:#42526a!important}
+.stDownloadButton button,.stButton button{border-radius:10px;border:1.5px solid #BCE7DF;min-height:40px;padding:6px 16px;
+ background:#fff;transition:all .18s}
+.stDownloadButton button p,.stButton button p{font-size:.88rem!important;font-weight:700!important;letter-spacing:.01em}
+.stButton button[kind="primary"]{background:var(--grad);border:none;color:#fff;box-shadow:0 6px 14px rgba(15,118,110,.30)}
+.stButton button[kind="primary"] p{color:#fff!important}
+.stButton button:hover,.stDownloadButton button:hover{border-color:var(--em);color:var(--em);transform:translateY(-1px)}
+.stButton button[kind="primary"]:hover{filter:brightness(1.1)}
+span[data-baseweb="tag"]{background:var(--em)!important;color:#fff!important;border-radius:7px!important}
+[data-baseweb="select"]>div,[data-baseweb="input"]>div{border-radius:10px!important}
+.stSelectbox label,.stMultiSelect label,.stTextInput label,.stSlider label,.stFileUploader label{font-size:.74rem!important;font-weight:800!important;
+ color:var(--ink2)!important;text-transform:uppercase;letter-spacing:.05em}
 [data-testid="stVegaLiteChart"],[data-testid="stArrowVegaLiteChart"]{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
-iframe{border-radius:12px}
-hr{border-color:#e4ebf3!important}
+hr{border-color:var(--line)!important}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--em),var(--navy));border-radius:10px}
+::-webkit-scrollbar-track{background:#E2E8F0}
 
-/* responsive */
-@media(max-width:1100px){.block-container{padding:3.2rem 1.2rem 1.5rem!important}.hero-title{font-size:1.7rem}}
-@media(max-width:950px){.summary-grid{grid-template-columns:1fr}.hero-row{display:block}.live-pill{display:inline-block;margin-top:12px}.company-stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.block-container{padding:3rem .7rem 1rem!important}.hero{padding:22px 18px;border-radius:16px}.hero-title{font-size:1.4rem}.hero-sub{font-size:.85rem}
- .metric-grid{grid-template-columns:repeat(2,1fr)}.metric-value{font-size:1.35rem}.news-title{font-size:.94rem}.stTabs [data-baseweb="tab"]{padding:0 9px;font-size:.72rem}}
+/* ================= RESPONSIVE / PRINT ================= */
+@media(max-width:1100px){.block-container{padding:3rem 1.2rem 1.5rem!important}.wire-src{display:none}}
+@media(max-width:950px){.summary-grid{grid-template-columns:1fr}.company-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.block-container{padding:3rem .7rem 1rem!important}.metric-grid{grid-template-columns:repeat(2,1fr)}
+ .metric-value{font-size:1.45rem}.news-title{font-size:.94rem}.wire-n{display:none}}
+@media print{
+ [data-testid="stSidebar"],header[data-testid="stHeader"],[data-testid="collapsedControl"],.stDownloadButton,.stButton{display:none!important}
+ .block-container{padding:0 .5rem!important}
+ .wire-roll,.wire-bar{animation:none!important}
+ .news-card,.metric-card,.summary-card,.company-card{box-shadow:none!important;break-inside:avoid}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -1640,19 +1690,812 @@ def live_card(row: Any, now_value: datetime) -> str:
     )
 
 
+# =============================================================================
+# NEW 1/2 : RBI REGULATIONS LIBRARY  (legacy + current rulebook, management view)
+# -----------------------------------------------------------------------------
+# Curated register. Every row carries an official / public source link.
+# To add a new circular later, append one dict to RBI_REGULATIONS - nothing else changes.
+# Note: On 28-Nov-2025 RBI consolidated its NBFC instructions into 35 function-wise
+# Master Directions. Older circulars below are kept for history / audit trail; always
+# confirm the current consolidated reference on rbi.org.in before acting.
+# =============================================================================
+RBI_MD_INDEX = "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx"
+RBI_NBFC_NOTIFICATIONS = "https://m.rbi.org.in/Scripts/BS_ViewNBFCNotification.aspx"
+RBI_NOTIFICATIONS = "https://www.rbi.org.in/Scripts/NotificationUser.aspx"
+
+REG_STATUS_STYLE = {
+    "In force": ("inforce", "#047857"),
+    "In force (amended)": ("amended", "#0E7490"),
+    "Consolidated (Nov-2025)": ("consol", "#7C3AED"),
+    "Superseded": ("superseded", "#64748B"),
+    "Historic": ("historic", "#92400E"),
+    "Enforcement action": ("enforce", "#DC2626"),
+}
+REG_CATEGORIES = [
+    "Microfinance framework", "NBFC structure (SBR)", "Conduct & customer protection",
+    "Credit, risk & prudential", "Digital lending & technology", "KYC, fraud & compliance",
+    "Funding & capital", "State law / SRO", "Supervisory action",
+]
+
+RBI_REGULATIONS: list[dict[str, Any]] = [
+    {
+        "date": "2010-10-15", "issuer": "Govt. of Andhra Pradesh", "category": "State law / SRO",
+        "title": "Andhra Pradesh Microfinance Institutions (Regulation of Money Lending) Ordinance, 2010",
+        "ref": "State ordinance (later Act)", "applies": "MFIs operating in Andhra Pradesh", "status": "Historic",
+        "provisions": [
+            "Mandatory registration of MFIs with district authorities",
+            "Restrictions on doorstep recovery and coercive collection",
+            "Triggered the 2010 AP microfinance crisis and large write-offs",
+        ],
+        "impact": "Origin of today's conduct and over-indebtedness rules; a reference case for state-level political risk.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2011-01-19", "issuer": "RBI", "category": "Microfinance framework",
+        "title": "Malegam Committee Report on issues and concerns in the MFI sector",
+        "ref": "Sub-Committee of RBI Central Board", "applies": "NBFCs in microfinance", "status": "Historic",
+        "provisions": [
+            "Recommended a separate NBFC-MFI category",
+            "Proposed income limits, indebtedness caps and margin/pricing caps",
+            "Proposed limits on number of lenders per borrower",
+        ],
+        "impact": "Blueprint for the 2011 NBFC-MFI directions; explains the legacy of pricing caps removed in 2022.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2011-12-02", "issuer": "RBI", "category": "Microfinance framework",
+        "title": "Non-Banking Financial Company-Micro Finance Institutions (NBFC-MFIs) - Directions, 2011",
+        "ref": "NBFC-MFI Directions 2011", "applies": "NBFC-MFIs", "status": "Superseded",
+        "provisions": [
+            "Created the NBFC-MFI category with qualifying-asset requirement",
+            "Household income and total indebtedness limits for borrowers",
+            "Margin cap and interest-rate cap; max two NBFC-MFIs per borrower",
+        ],
+        "impact": "Legacy rulebook. Replaced by the 2016 Master Direction and finally by the 2022 activity-based framework.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2016-02-25", "issuer": "RBI", "category": "KYC, fraud & compliance",
+        "title": "Master Direction - Know Your Customer (KYC) Direction, 2016",
+        "ref": "MD on KYC (updated periodically)", "applies": "All regulated entities incl. NBFCs", "status": "In force (amended)",
+        "provisions": [
+            "Customer due diligence, OVDs, Aadhaar / V-CIP based onboarding",
+            "Periodic KYC updation and risk categorisation",
+            "PMLA reporting obligations",
+        ],
+        "impact": "Core onboarding control for JLG customers; frequent amendments - check the latest updated version.",
+        "url": RBI_MD_INDEX,
+    },
+    {
+        "date": "2016-09-01", "issuer": "RBI", "category": "Microfinance framework",
+        "title": "Master Direction - NBFC-MFI (Reserve Bank) Directions, 2016",
+        "ref": "MD NBFC-MFI 2016", "applies": "NBFC-MFIs", "status": "Superseded",
+        "provisions": [
+            "Consolidated 2011 NBFC-MFI norms (qualifying assets, pricing, lender limits)",
+            "Fair practices and grievance redressal for MFI borrowers",
+        ],
+        "impact": "Superseded by the Regulatory Framework for Microfinance Loans (effective 01-Apr-2022).",
+        "url": RBI_MD_INDEX,
+    },
+    {
+        "date": "2019-11-04", "issuer": "RBI", "category": "Credit, risk & prudential",
+        "title": "Liquidity Risk Management Framework for NBFCs and Core Investment Companies",
+        "ref": "LRM Framework", "applies": "NBFCs (size-based)", "status": "In force",
+        "provisions": [
+            "Liquidity Coverage Ratio (LCR) for larger NBFCs (phased)",
+            "Granular maturity buckets, tolerance limits and stress testing",
+        ],
+        "impact": "Drives ALM and treasury buffers; relevant for borrowing mix of MFIs.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2019-11-08", "issuer": "RBI", "category": "Microfinance framework",
+        "title": "Qualifying Assets Criteria - Review of Limits (NBFC-MFIs)",
+        "ref": "RBI/2019-20/95 DOR.NBFC (PD) CC. No.103/22.10.038/2019-20", "applies": "NBFC-MFIs", "status": "Superseded",
+        "provisions": [
+            "Household income: ₹1.25 lakh rural / ₹2.0 lakh urban & semi-urban",
+            "Total indebtedness limit raised to ₹1.25 lakh",
+            "Disbursal limits: ₹75,000 first cycle / ₹1.25 lakh subsequent cycles",
+        ],
+        "impact": "Pre-2022 limits; replaced by single ₹3 lakh household-income definition and 50% repayment cap.",
+        "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11727",
+    },
+    {
+        "date": "2021-10-22", "issuer": "RBI", "category": "NBFC structure (SBR)",
+        "title": "Scale Based Regulation (SBR): A Revised Regulatory Framework for NBFCs",
+        "ref": "SBR Framework", "applies": "All NBFCs", "status": "Consolidated (Nov-2025)",
+        "provisions": [
+            "Four layers: Base, Middle, Upper and Top layer",
+            "Proportionate regulation - stricter governance & capital as size / risk rises",
+            "NPA recognition aligned to 90 DPD for base-layer NBFCs (glide path)",
+        ],
+        "impact": "Determines which governance, capital and disclosure norms apply to each NBFC / NBFC-MFI.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2021-11-12", "issuer": "RBI", "category": "Credit, risk & prudential",
+        "title": "Prudential norms on IRACP - Clarifications (upgrade of NPAs, SMA/NPA day-end flagging)",
+        "ref": "IRACP clarification", "applies": "Banks & NBFCs", "status": "In force",
+        "provisions": [
+            "NPA upgrade only after full arrears of interest and principal are cleared",
+            "Day-end, borrower-level SMA / NPA classification",
+        ],
+        "impact": "Directly drives DPD bucket movement, roll-rates and NPA reporting in portfolio MIS.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2021-11-12", "issuer": "RBI", "category": "Conduct & customer protection",
+        "title": "Reserve Bank - Integrated Ombudsman Scheme",
+        "ref": "RB-IOS", "applies": "Banks, NBFCs, payment entities", "status": "In force",
+        "provisions": [
+            "One nation - one ombudsman for customer complaints",
+            "Covers deficiency in service by regulated entities incl. NBFCs",
+        ],
+        "impact": "Complaint escalations are a reputational and supervisory signal - track TAT and root causes.",
+        "url": RBI_NOTIFICATIONS,
+    },
+    {
+        "date": "2021-11-15", "issuer": "RBI", "category": "Conduct & customer protection",
+        "title": "Appointment of Internal Ombudsman by Non-Banking Financial Companies",
+        "ref": "Internal Ombudsman - NBFCs", "applies": "Specified NBFCs", "status": "In force",
+        "provisions": [
+            "Independent review of complaints partly / wholly rejected by the NBFC",
+            "Board-level reporting of complaint trends",
+        ],
+        "impact": "Strengthens grievance governance; relevant to collection-conduct complaints.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2021-12-14", "issuer": "RBI", "category": "Credit, risk & prudential",
+        "title": "Prompt Corrective Action (PCA) Framework for NBFCs",
+        "ref": "PCA - NBFCs", "applies": "Middle / Upper layer NBFCs", "status": "In force",
+        "provisions": [
+            "Triggers on CRAR, Tier-1 capital and net NPA ratio",
+            "Graded corrective actions incl. restrictions on dividends / expansion",
+        ],
+        "impact": "Asset-quality deterioration (NNPA) can trigger restrictions - key board KRI.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2022-03-14", "issuer": "RBI", "category": "Microfinance framework",
+        "title": "Master Direction - Regulatory Framework for Microfinance Loans, Directions, 2022",
+        "ref": "RBI/DOR/2021-22/89 DoR.FIN.REC.95/03.10.038/2021-22", "applies": "Banks, SFBs, RRBs, co-op banks and all NBFCs",
+        "status": "In force (amended)",
+        "provisions": [
+            "Microfinance loan = collateral-free loan to a household with annual income up to ₹3 lakh",
+            "Loan repayment obligations capped at 50% of monthly household income",
+            "Board-approved pricing policy; interest-rate cap removed; no prepayment penalty",
+            "Standardised factsheet on pricing; fair-practice and recovery-conduct norms",
+            "Applies to all lenders - activity-based, not entity-based, regulation",
+        ],
+        "impact": "The core microfinance rulebook in force today (effective 01-Apr-2022; updated 25-Jul-2022, 10-Oct-2024, 17-Jul-2025).",
+        "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx/NotificationUser.aspx?Id=12256",
+    },
+    {
+        "date": "2022-04-11", "issuer": "RBI", "category": "KYC, fraud & compliance",
+        "title": "Compliance Function and Role of Chief Compliance Officer (CCO) - NBFCs",
+        "ref": "CCO - NBFCs", "applies": "Middle & Upper layer NBFCs", "status": "In force",
+        "provisions": [
+            "Board-approved compliance policy and independent CCO",
+            "Minimum tenure and reporting lines for the CCO",
+        ],
+        "impact": "Governance requirement; compliance testing of microfinance norms sits here.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2022-09-02", "issuer": "RBI", "category": "Digital lending & technology",
+        "title": "Guidelines on Digital Lending",
+        "ref": "Digital Lending Guidelines 2022", "applies": "Banks & NBFCs incl. LSPs", "status": "Superseded",
+        "provisions": [
+            "Disbursal / repayment directly between borrower and RE bank accounts",
+            "KFS, cooling-off period and data-privacy obligations for LSPs",
+        ],
+        "impact": "Replaced by the Digital Lending Directions, 2025.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2023-08-18", "issuer": "RBI", "category": "Conduct & customer protection",
+        "title": "Fair Lending Practice - Penal Charges in Loan Accounts",
+        "ref": "Penal charges circular", "applies": "Banks & NBFCs", "status": "Consolidated (Nov-2025)",
+        "provisions": [
+            "Penal 'charges' instead of penal 'interest'; no capitalisation",
+            "Board policy; disclosure in KFS (effective 01-Jan-2024)",
+        ],
+        "impact": "Now part of NBFC Responsible Business Conduct Directions, 2025.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2023-08-18", "issuer": "RBI", "category": "Conduct & customer protection",
+        "title": "Reset of Floating Interest Rate on EMI-based Personal Loans",
+        "ref": "EMI reset circular (updated 01-Oct-2025)", "applies": "Banks & NBFCs", "status": "Consolidated (Nov-2025)",
+        "provisions": [
+            "Borrower consent / options on tenor vs EMI change at reset",
+            "Transparent communication of rate changes",
+        ],
+        "impact": "Conduct requirement; limited direct impact on fixed-rate JLG loans.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2023-11-16", "issuer": "RBI", "category": "Funding & capital",
+        "title": "Regulatory measures towards consumer credit and bank credit to NBFCs (higher risk weights)",
+        "ref": "Risk-weight circular", "applies": "Banks & NBFCs", "status": "In force (amended)",
+        "provisions": [
+            "Risk weight on consumer credit raised by 25 percentage points",
+            "Risk weight on bank exposures to NBFCs raised (rating-linked)",
+        ],
+        "impact": "Raised cost of bank funding to NBFCs; partly rolled back in Feb-2025 (see below).",
+        "url": RBI_NOTIFICATIONS,
+    },
+    {
+        "date": "2024-04-15", "issuer": "RBI", "category": "Conduct & customer protection",
+        "title": "Key Facts Statement (KFS) for Loans & Advances",
+        "ref": "KFS circular", "applies": "Banks & NBFCs (all retail & MSME loans)", "status": "Consolidated (Nov-2025)",
+        "provisions": [
+            "Standard KFS with all-in-cost / APR for every retail and MSME loan",
+            "No charge can be levied that is not disclosed in the KFS",
+        ],
+        "impact": "Builds on the microfinance factsheet; now in Responsible Business Conduct Directions, 2025.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2024-07-15", "issuer": "RBI", "category": "KYC, fraud & compliance",
+        "title": "Master Directions on Fraud Risk Management in NBFCs",
+        "ref": "MD Fraud Risk Management", "applies": "NBFCs incl. HFCs", "status": "In force",
+        "provisions": [
+            "Board-approved fraud-risk policy and Early Warning Signals (EWS) framework",
+            "Natural justice before classifying a borrower as fraud",
+            "Timelines for fraud reporting to RBI",
+        ],
+        "impact": "Mandates an EWS framework - directly relevant to field-fraud / ghost-borrower monitoring.",
+        "url": RBI_MD_INDEX,
+    },
+    {
+        "date": "2024-08-08", "issuer": "RBI", "category": "Credit, risk & prudential",
+        "title": "Strengthening of Credit Information Reporting System (fortnightly reporting to CICs)",
+        "ref": "CIC reporting circular", "applies": "Banks & NBFCs", "status": "In force",
+        "provisions": [
+            "Credit data to be reported to credit bureaus fortnightly (from 01-Jan-2025)",
+            "Faster capture of new loans and delinquencies",
+        ],
+        "impact": "Fresher bureau data supports multi-lender / over-indebtedness checks under guardrails.",
+        "url": RBI_NOTIFICATIONS,
+    },
+    {
+        "date": "2024-10-17", "issuer": "RBI", "category": "Supervisory action",
+        "title": "Business restrictions on four NBFCs incl. two NBFC-MFIs over usurious pricing",
+        "ref": "RBI press release (enforcement)", "applies": "Named NBFCs", "status": "Enforcement action",
+        "provisions": [
+            "Cease-and-desist on sanction / disbursal for pricing and conduct concerns",
+            "Concerns cited: weighted-average lending rate & spread, income assessment, collection conduct",
+        ],
+        "impact": "Signal that 'no pricing cap' does not mean unlimited pricing - board pricing policy is supervised.",
+        "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx",
+    },
+    {
+        "date": "2025-02-12", "issuer": "Govt. of Karnataka", "category": "State law / SRO",
+        "title": "Karnataka Micro Loan and Small Loan (Prevention of Coercive Actions) Ordinance, 2025",
+        "ref": "State ordinance", "applies": "Unregulated / micro lenders in Karnataka", "status": "In force",
+        "provisions": [
+            "Registration of micro-lenders with district authorities",
+            "Penalties for coercive recovery practices",
+        ],
+        "impact": "State-level conduct risk; watch for similar laws in other states.",
+        "url": RBI_NBFC_NOTIFICATIONS,
+    },
+    {
+        "date": "2025-02-25", "issuer": "RBI", "category": "Funding & capital",
+        "title": "Risk weights on bank exposures to NBFCs and microfinance loans - restored",
+        "ref": "Risk-weight review circular", "applies": "Scheduled commercial banks", "status": "In force",
+        "provisions": [
+            "Nov-2023 increase on bank exposures to NBFCs rolled back (effective 01-Apr-2025)",
+            "Microfinance loans treated at lower risk weight (100%) instead of consumer-credit 125%",
+        ],
+        "impact": "Positive for bank funding cost to NBFC-MFIs.",
+        "url": RBI_NOTIFICATIONS,
+    },
+    {
+        "date": "2025-03-24", "issuer": "RBI", "category": "Funding & capital",
+        "title": "Master Directions - Priority Sector Lending (Targets and Classification) Directions, 2025",
+        "ref": "RBI/FIDD/2024-25/128", "applies": "Banks (incl. bank loans to MFIs / NBFCs for on-lending)", "status": "In force (amended)",
+        "provisions": [
+            "Bank loans to MFIs / NBFCs for on-lending eligible as PSL (para 22-23)",
+            "Effective 01-Apr-2025; updated Jan, Aug and Sep 2026",
+        ],
+        "impact": "PSL eligibility keeps bank term-loans and securitisation the main funding route for MFIs.",
+        "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12799",
+    },
+    {
+        "date": "2025-04-01", "issuer": "MFIN / Sa-Dhan (SRO)", "category": "State law / SRO",
+        "title": "Industry Guardrails 2.0 (MFIN & Sa-Dhan)",
+        "ref": "SRO guardrails", "applies": "Member lenders", "status": "In force",
+        "provisions": [
+            "Maximum 3 lenders per borrower (reduced from 4)",
+            "Total indebtedness cap of ₹2 lakh per borrower (incl. unsecured retail)",
+        ],
+        "impact": "Main driver of shrinking borrower base and lower PAR since 2025 (MFIN).",
+        "url": "https://www.financialexpress.com/business/banking-finance/microfinance-sector-sees-first-portfolio-growth-in-seven-quarters/4266143/",
+    },
+    {
+        "date": "2025-05-08", "issuer": "RBI", "category": "Digital lending & technology",
+        "title": "Reserve Bank of India (Digital Lending) Directions, 2025",
+        "ref": "Digital Lending Directions 2025", "applies": "Banks & NBFCs incl. LSP arrangements", "status": "In force",
+        "provisions": [
+            "Consolidates 2022 guidelines; multi-lender LSP disclosures",
+            "Reporting of Digital Lending Apps (DLAs) to RBI",
+        ],
+        "impact": "Applies to app-based collections / onboarding partners.",
+        "url": RBI_MD_INDEX,
+    },
+    {
+        "date": "2025-06-06", "issuer": "RBI", "category": "Microfinance framework",
+        "title": "Review of Qualifying Assets Criteria (NBFC-MFIs) - 75% reduced to 60%",
+        "ref": "RBI/2025-26/44 DoR.FIN.REC.25/03.10.038/2025-26", "applies": "NBFC-MFIs", "status": "In force",
+        "provisions": [
+            "Qualifying assets of NBFC-MFIs: minimum 60% of total assets (net of intangibles)",
+            "Failure for four consecutive quarters - remediation plan to RBI",
+        ],
+        "impact": "Allows NBFC-MFIs to diversify into non-microfinance products (up to 40% of assets).",
+        "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12856",
+    },
+    {
+        "date": "2025-11-28", "issuer": "RBI", "category": "NBFC structure (SBR)",
+        "title": "RBI (NBFCs - Registration, Exemptions and Framework for Scale Based Regulation) Directions, 2025",
+        "ref": "RBI/DOR/2025-26/339 DOR.FIN.REC.No.258/03.10.119/2025-26", "applies": "All NBFCs incl. HFCs", "status": "In force (amended)",
+        "provisions": [
+            "Part of RBI consolidation of NBFC instructions into 35 Master Directions",
+            "SBR layers, registration requirements, exemptions and reporting",
+            "Updated as on 01-Jul-2026",
+        ],
+        "impact": "The current SBR reference - replaces the 2021 framework and 2023 SBR Master Direction.",
+        "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12965",
+    },
+    {
+        "date": "2025-11-28", "issuer": "RBI", "category": "Conduct & customer protection",
+        "title": "RBI (NBFCs - Responsible Business Conduct) Directions, 2025",
+        "ref": "RBI/DOR/2025-26/362 DOR.MCS.REC.No.281/01-01-039/2025-26", "applies": "All NBFCs", "status": "In force (amended)",
+        "provisions": [
+            "Fair Practices Code, KFS, penal charges, pre-payment charges",
+            "Guidelines on conduct towards microfinance borrowers",
+            "Responsibilities of DSA / DMA / recovery agents; updated as on 01-Jul-2026",
+        ],
+        "impact": "Single conduct rulebook for collections, recovery agents and disclosures - key for audit checklists.",
+        "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12942",
+    },
+]
+
+REG_KEY_RULES = [
+    ("Household income ceiling", "₹3 lakh p.a.", "Microfinance loan definition - MD 2022"),
+    ("Repayment obligation cap", "50% of monthly income", "All loans of the household - MD 2022"),
+    ("NBFC-MFI qualifying assets", "≥ 60% of assets", "Reduced from 75% - 06-Jun-2025"),
+    ("Lenders per borrower", "Max 3", "MFIN / Sa-Dhan Guardrails 2.0"),
+    ("Total indebtedness", "₹2 lakh", "MFIN / Sa-Dhan Guardrails 2.0"),
+    ("Pricing", "Board policy", "No cap - but supervised (Oct-2024 action)"),
+    ("Prepayment penalty", "Not allowed", "Microfinance loans - MD 2022"),
+    ("Bureau reporting", "Fortnightly", "From 01-Jan-2025"),
+]
+
+RBI_FEEDS = {
+    "RBI Notifications": "https://www.rbi.org.in/notifications_rss.xml",
+    "RBI Press Releases": "https://www.rbi.org.in/pressreleases_rss.xml",
+}
+RBI_RELEVANT_RE = re.compile(
+    r"nbfc|non-?banking|micro\s?-?financ|\bmfi|master direction|directions?,? 20|fair practice|"
+    r"kyc|digital lending|co-?lending|penal|key facts|credit information|scale based|"
+    r"priority sector|risk weight|recovery|gold|monetary policy|regulat|penalty|imposes|cancels|certificate of registration",
+    re.I,
+)
+
+
+def google_rss_window(query: str, days: int) -> str:
+    encoded = urllib.parse.quote(f"{query} when:{days}d")
+    return f"https://news.google.com/rss/search?q={encoded}&hl=en-IN&gl=IN&ceid=IN:en"
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_rbi_updates() -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Latest RBI notifications / press releases relevant to NBFC & microfinance."""
+    jobs = [(name, url, False) for name, url in RBI_FEEDS.items()]
+    jobs += [
+        ("RBI via Google", google_rss_window("site:rbi.org.in NBFC OR microfinance OR \"master direction\"", 60), True),
+        ("RBI via Google", google_rss_window("RBI circular NBFC microfinance directions", 30), True),
+    ]
+    raw: list[dict[str, Any]] = []
+    ok = failed = 0
+
+    def worker(job: tuple[str, str, bool]) -> list[dict[str, Any]]:
+        name, url, is_google = job
+        return parse_feed(fetch_url(url, 1), name, None, is_google, None if is_google else name)
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [executor.submit(worker, job) for job in jobs]
+        for future in as_completed(futures):
+            try:
+                raw.extend(future.result())
+                ok += 1
+            except Exception:
+                failed += 1
+
+    cutoff = datetime.now(IST) - timedelta(days=90)
+    seen: set[str] = set()
+    items: list[dict[str, Any]] = []
+    for item in sorted(raw, key=lambda row: row["published"], reverse=True):
+        if item["published"] < cutoff:
+            continue
+        text = f"{item['title']} {item['summary']}"
+        if not RBI_RELEVANT_RE.search(text):
+            continue
+        key = normalized_title(item["title"])
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        item.pop("hint", None)
+        items.append(item)
+    return items, {"ok": ok, "failed": failed, "items": len(items)}
+
+
+def regulations_frame() -> pd.DataFrame:
+    frame = pd.DataFrame(RBI_REGULATIONS)
+    frame["date"] = pd.to_datetime(frame["date"])
+    frame["year"] = frame["date"].dt.year
+    frame["era"] = frame["date"].apply(lambda value: "New (2022 onwards)" if value >= pd.Timestamp("2022-01-01") else "Legacy (before 2022)")
+    return frame.sort_values("date", ascending=False).reset_index(drop=True)
+
+
+def reg_card(row: Any) -> str:
+    css_class, _ = REG_STATUS_STYLE.get(row.status, ("inforce", "#047857"))
+    provisions = "".join(f"<li>{html.escape(point)}</li>" for point in row.provisions)
+    return (
+        f'<article class="reg-card {css_class}">'
+        f'<div class="card-top"><span class="pill rs-{css_class}">{html.escape(row.status)}</span>'
+        f'<span class="pill reg">{html.escape(row.category)}</span>'
+        f'<span class="pill source">{html.escape(row.issuer)}</span>'
+        f'<span class="pill">{html.escape(row.era)}</span></div>'
+        f'<a class="news-title" href="{safe_url(row.url)}" target="_blank" rel="noopener noreferrer">{html.escape(row.title)}</a>'
+        f'<div class="card-meta"><strong>{row.date:%d-%b-%Y}</strong> &nbsp;·&nbsp; Applies to: {html.escape(row.applies)}'
+        f'<br>Ref: {html.escape(row.ref)}</div>'
+        f'<ul class="reg-list">{provisions}</ul>'
+        f'<div class="reg-impact"><b>Management takeaway:</b> {html.escape(row.impact)}</div>'
+        f'<div class="card-meta" style="margin:8px 0 0"><a href="{safe_url(row.url)}" target="_blank" rel="noopener noreferrer">Source ↗</a></div>'
+        f'</article>'
+    )
+
+
+def reg_timeline_html(frame: pd.DataFrame) -> str:
+    dots = []
+    for row in frame.sort_values("date").itertuples(index=False):
+        _, color = REG_STATUS_STYLE.get(row.status, ("inforce", "#047857"))
+        short = row.title if len(row.title) <= 70 else row.title[:67] + "..."
+        dots.append(
+            f'<div class="tl-item"><div class="tl-dot" style="background:{color}"></div>'
+            f'<div class="tl-date">{row.date:%b %Y}</div>'
+            f'<div class="tl-text">{html.escape(short)}</div>'
+            f'<div class="tl-status" style="color:{color}">{html.escape(row.status)}</div></div>'
+        )
+    return f'<div class="tl-wrap"><div class="tl-line"></div>{"".join(dots)}</div>'
+
+
+# =============================================================================
+# NEW 2/2 : MFIN / INDUSTRY PERFORMANCE DATA (open public sources)
+# -----------------------------------------------------------------------------
+# Figures are taken from public releases (MFIN Micrometer, SIDBI Microfinance Pulse
+# and media coverage of these reports). Each figure has a source id.
+# "Derived" = calculated here from the published numbers (not published directly).
+# To update next quarter: edit MFIN_LATEST / MFIN_LENDER_MIX and append one row to
+# MFIN_TREND - the tab redraws automatically.
+# =============================================================================
+MFIN_SOURCES = {
+    "S1": ("MFIN - MicroMeter reports (official library)", "https://mfinindia.org/Resources/micrometer"),
+    "S2": ("MFIN press release - Micrometer Q1 FY 26-27 (data as on 30-Jun-2026)",
+           "https://mfinindia.org/assets/upload_image/news/pdf/Micrometer%20Q1%20FY%2026-27%20Press%20Release.pdf"),
+    "S3": ("Financial Express - Micrometer Q2 FY27: Banks' MF portfolio shrinks 33% (07-Dec-2026)",
+           "https://www.financialexpress.com/business/banking-finance-banks-microfinance-portfolio-shrinks-33-in-q2-nbfc-mfis-buck-trend-4403621/"),
+    "S4": ("New Indian Express - Micrometer Q2 FY27: bad-loan burden (08-Dec-2026)",
+           "https://www.newindianexpress.com/business/2026/Dec/08/microfinances-bad-loan-burden-persists-despite-sharp-fall-in-fresh-delinquencies"),
+    "S5": ("EQMint - Micrometer 59th edition explainer (07-Dec-2026)", "https://eqmint.com/india-microfinance-industry-micrometer-data/"),
+    "S6": ("SIDBI - Microfinance Pulse, 29th edition (Sep-2026)", "https://www.sidbi.in/en/microfinance-pulse"),
+    "S7": ("CNBC-TV18 - Micrometer Q4 FY26 (15-Jun-2026)",
+           "https://www.cnbctv18.com/business/finance/microfinance-loan-portfolio-expands-first-time-seven-quarters-mfin-data-ws-el-19925326.htm"),
+    "S8": ("Financial Express - Micrometer Q4 FY26 (12-Jun-2026)",
+           "https://www.financialexpress.com/business/banking-finance/microfinance-sector-sees-first-portfolio-growth-in-seven-quarters/4266143/"),
+}
+MFIN_OTHER_SOURCES = [
+    ("CRIF High Mark - MicroLend", "Bureau-based microfinance portfolio, PAR & geography (quarterly)", "https://www.crifhighmark.com"),
+    ("Sa-Dhan - Bharat Microfinance Report", "Annual sector report; SRO for microfinance", "https://www.sa-dhan.net"),
+    ("NABARD - Status of Microfinance in India", "SHG-Bank Linkage data (annual)", "https://www.nabard.org"),
+    ("RBI - Financial Stability Report & Statistics", "System-level NBFC asset quality and funding", "https://www.rbi.org.in"),
+    ("SIDBI - Microfinance Pulse", "Equifax-based industry pulse (quarterly)", "https://www.sidbi.in/en/microfinance-pulse"),
+    ("MFIN - MicroMeter", "Flagship quarterly industry report (CRIF data + member data)", "https://mfinindia.org/Resources/micrometer"),
+]
+
+MFIN_LATEST = {
+    "edition": "59th MicroMeter · Q2 FY 2026-27",
+    "as_of": "30-Sep-2026",
+    "released": "04-Dec-2026",
+    "glp_cr": 324788, "glp_yoy": -4.3, "glp_qoq": -1.2,
+    "disb_cr": 56375, "disb_yoy": -6.0,
+    "borrowers_cr": 6.0, "borrowers_prev_cr": 7.0,
+    "accounts_cr": 9.2, "accounts_prev_cr": 11.7,
+    "par_31_180": 1.6, "par_31_180_prev": 4.7,
+    "par_180_cr": 51960, "par_180_share": 16.0, "par_180_prev_cr": 54921,
+    "nbfcmfi_funding_cr": 20641, "funding_yoy": 18.1, "bank_share_of_funding": 87.4,
+    "peak_glp_cr": 433697, "peak_label": "Mar-2024",
+}
+
+# Lender-type mix as on 30-Sep-2026 (S3, S4). "Derived" rows/values are computed here.
+MFIN_LENDER_MIX = [
+    {"Lender type": "NBFC-MFIs", "Portfolio (₹ Cr)": 145830, "Share %": 44.9, "YoY %": 9.5, "PAR 31-180 %": 1.5, "PAR 31-180 % (yr ago)": 4.8, "Note": "≈₹1.46 lakh Cr reported; ₹ value derived from 44.9% share", "Source": "S3, S4"},
+    {"Lender type": "Banks", "Portfolio (₹ Cr)": 70965, "Share %": 21.8, "YoY %": -33.4, "PAR 31-180 %": 1.9, "PAR 31-180 % (yr ago)": 4.8, "Note": "Fall partly due to reclassification to retail & write-offs", "Source": "S3, S4"},
+    {"Lender type": "Small Finance Banks", "Portfolio (₹ Cr)": 51192, "Share %": 15.8, "YoY %": -8.5, "PAR 31-180 %": 1.5, "PAR 31-180 % (yr ago)": 5.1, "Note": "Share % derived", "Source": "S3, S4"},
+    {"Lender type": "NBFCs", "Portfolio (₹ Cr)": 42740, "Share %": 13.2, "YoY %": 6.9, "PAR 31-180 %": 1.3, "PAR 31-180 % (yr ago)": 3.4, "Note": "Share % derived", "Source": "S3, S4"},
+    {"Lender type": "Others (balance)", "Portfolio (₹ Cr)": 14061, "Share %": 4.3, "YoY %": None, "PAR 31-180 %": None, "PAR 31-180 % (yr ago)": None, "Note": "Derived: industry GLP minus the four lender types", "Source": "Derived"},
+]
+
+# Industry trend points (only quarters with a published figure are included)
+MFIN_TREND = [
+    {"Quarter end": "2024-03-31", "GLP (₹ Cr)": 433697, "PAR 31-180 %": None, "Unique borrowers (Cr)": None, "Active loans (Cr)": None, "Disbursement (₹ Cr)": 107000, "Source": "S5, S8 (peak GLP; Q4 FY24 disb ≈₹1.07 lakh Cr)"},
+    {"Quarter end": "2024-06-30", "GLP (₹ Cr)": None, "PAR 31-180 %": None, "Unique borrowers (Cr)": 8.1, "Active loans (Cr)": None, "Disbursement (₹ Cr)": None, "Source": "S5 (borrower peak)"},
+    {"Quarter end": "2024-12-31", "GLP (₹ Cr)": None, "PAR 31-180 %": 6.5, "Unique borrowers (Cr)": None, "Active loans (Cr)": None, "Disbursement (₹ Cr)": None, "Source": "S4 (PAR peak ≈6.5%)"},
+    {"Quarter end": "2025-03-31", "GLP (₹ Cr)": 375000, "PAR 31-180 %": 6.3, "Unique borrowers (Cr)": 7.8, "Active loans (Cr)": 13.3, "Disbursement (₹ Cr)": None, "Source": "S8 (GLP ≈₹3.75 lakh Cr)"},
+    {"Quarter end": "2025-06-30", "GLP (₹ Cr)": None, "PAR 31-180 %": 5.6, "Unique borrowers (Cr)": None, "Active loans (Cr)": None, "Disbursement (₹ Cr)": None, "Source": "S2"},
+    {"Quarter end": "2025-09-30", "GLP (₹ Cr)": None, "PAR 31-180 %": 4.7, "Unique borrowers (Cr)": 7.0, "Active loans (Cr)": 11.7, "Disbursement (₹ Cr)": None, "Source": "S3, S4"},
+    {"Quarter end": "2026-03-31", "GLP (₹ Cr)": 325000, "PAR 31-180 %": 2.0, "Unique borrowers (Cr)": 6.4, "Active loans (Cr)": 10.1, "Disbursement (₹ Cr)": 77524, "Source": "S7, S8 (GLP ≈₹3.25 lakh Cr)"},
+    {"Quarter end": "2026-06-30", "GLP (₹ Cr)": 328708, "PAR 31-180 %": 1.6, "Unique borrowers (Cr)": None, "Active loans (Cr)": None, "Disbursement (₹ Cr)": 61718, "Source": "S2"},
+    {"Quarter end": "2026-09-30", "GLP (₹ Cr)": 324788, "PAR 31-180 %": 1.6, "Unique borrowers (Cr)": 6.0, "Active loans (Cr)": 9.2, "Disbursement (₹ Cr)": 56375, "Source": "S3, S4"},
+]
+
+MFIN_STATE_STRESS = [
+    {"State": "Rajasthan", "PAR 31-180 % (Sep-2026)": 2.9, "Comment": "Highest among top-15 MFI states", "Source": "S4"},
+    {"State": "Madhya Pradesh", "PAR 31-180 % (Sep-2026)": 2.3, "Comment": "Second highest", "Source": "S4"},
+    {"State": "Uttar Pradesh", "PAR 31-180 % (Sep-2026)": 1.9, "Comment": "Top-3 state by portfolio", "Source": "S4"},
+]
+MFIN_GEO_FACTS = [
+    ("Largest region", "East & North-East · 36.6% share (Jun-2026)", "S2"),
+    ("Top 3 states by portfolio", "Bihar, Uttar Pradesh, Tamil Nadu (Jun-2026)", "S2"),
+    ("Top-10 state concentration", "~83% of industry portfolio (Jun-2026)", "S2"),
+    ("Reach", "36 States/UTs · 718 districts (Jun-2026)", "S2"),
+    ("Aspirational districts", "15% of industry portfolio (SIDBI Pulse, Sep-2026)", "S6"),
+]
+
+SIDBI_PULSE = {
+    "edition": "Microfinance Pulse · 29th edition", "as_of": "Sep-2026",
+    "pos": "₹3.29 lakh Cr", "pos_note": "+1% QoQ",
+    "borrowers": "7.34 Cr", "borrowers_note": "active borrowers",
+    "disb": "₹58,279 Cr", "disb_note": "+3% YoY (Jul-Sep 2026)",
+    "dpd30": "1.8%", "dpd30_note": "30+ DPD vs 5.3% a year ago",
+}
+
+INDUSTRY_NEWS_QUERIES = [
+    "MFIN Micrometer microfinance",
+    "SIDBI Microfinance Pulse",
+    "CRIF High Mark microfinance MicroLend",
+    "Sa-Dhan microfinance report",
+    "microfinance industry portfolio PAR quarter India",
+    "microfinance gross loan portfolio India",
+]
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_industry_news() -> list[dict[str, Any]]:
+    """Recent media coverage of industry data releases (last 45 days)."""
+    raw: list[dict[str, Any]] = []
+
+    def worker(query: str) -> list[dict[str, Any]]:
+        return parse_feed(fetch_url(google_rss_window(query, 45), 1), "Google", None, True, None)
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        futures = [executor.submit(worker, query) for query in INDUSTRY_NEWS_QUERIES]
+        for future in as_completed(futures):
+            try:
+                raw.extend(future.result())
+            except Exception:
+                pass
+    seen: set[str] = set()
+    output: list[dict[str, Any]] = []
+    for item in sorted(raw, key=lambda row: row["published"], reverse=True):
+        text = f"{item['title']} {item['summary']}"
+        if not MF_RE.search(text) or not is_india_story(text, item.get("source", "")):
+            continue
+        key = normalized_title(item["title"])
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        item.pop("hint", None)
+        output.append(item)
+    return output[:40]
+
+
+def simple_news_card(title: str, link: str, source: str, published: datetime, badge: str = "", badge_class: str = "source") -> str:
+    pill = f'<span class="pill {badge_class}">{html.escape(badge)}</span>' if badge else ""
+    return (
+        f'<article class="news-card Information"><div class="card-top">{pill}'
+        f'<span class="pill">{html.escape(source)}</span></div>'
+        f'<a class="news-title" href="{safe_url(link)}" target="_blank" rel="noopener noreferrer">{html.escape(title)}</a>'
+        f'<div class="card-meta">{published:%d-%b-%Y %I:%M %p} IST</div></article>'
+    )
+
+
+def fmt_cr(value: float) -> str:
+    """₹ crore with Indian lakh-crore shorthand."""
+    if value >= 100000:
+        return f"₹{value / 100000:,.2f} L Cr"
+    return f"₹{value:,.0f} Cr"
+
+
+def src_links(ids: str) -> str:
+    parts = []
+    for sid in re.findall(r"S\d+", ids or ""):
+        name, url = MFIN_SOURCES.get(sid, ("", ""))
+        if url:
+            parts.append(f'<a href="{safe_url(url)}" target="_blank" rel="noopener noreferrer" title="{html.escape(name, quote=True)}">{sid}</a>')
+    return " · ".join(parts)
+
+
+NEW_TABS_CSS = r"""
+<style>
+/* ===== RBI Regulations Library ===== */
+.reg-hero,.mfin-hero{position:relative;overflow:hidden;border-radius:18px;padding:18px 22px;margin:6px 0 14px;color:#fff;
+ background:linear-gradient(115deg,#0B1F33 0%,#1E1B4B 45%,#5B21B6 100%);border-bottom:4px solid var(--gold);box-shadow:var(--sh)}
+.mfin-hero{background:linear-gradient(115deg,#0B1F33 0%,#0E3A4A 40%,#0F766E 100%)}
+.reg-hero h3,.mfin-hero h3{margin:2px 0 4px;font-size:1.35rem;font-weight:800;color:#fff}
+.reg-hero .k,.mfin-hero .k{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#FDE68A;font-weight:800}
+.reg-hero p,.mfin-hero p{margin:0;font-size:.84rem;color:#E2E8F0;line-height:1.55}
+.reg-hero .chip,.mfin-hero .chip{display:inline-block;margin:8px 6px 0 0;padding:4px 11px;border-radius:999px;font-size:.72rem;font-weight:700;
+ background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff}
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:4px 0 14px}
+.rule-card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--purple);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);
+ transition:transform .2s,box-shadow .2s}
+.rule-card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.rule-card .rl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.rule-card .rv{font-size:1.3rem;font-weight:800;color:#5B21B6;margin:4px 0 2px}
+.rule-card .rn{font-size:.72rem;color:var(--muted);font-weight:600}
+.reg-card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:16px;padding:15px 17px;margin:0 0 12px;
+ box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.reg-card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.reg-card.amended{border-left-color:#0E7490}.reg-card.consol{border-left-color:#7C3AED}
+.reg-card.superseded{border-left-color:#94A3B8;background:linear-gradient(90deg,#F8FAFC 0,#fff 35%)}
+.reg-card.historic{border-left-color:#B45309;background:linear-gradient(90deg,#FFFBEB 0,#fff 35%)}
+.reg-card.enforce{border-left-color:var(--red);background:linear-gradient(90deg,#FFF1F2 0,#fff 35%)}
+.pill.rs-inforce{background:#D1FAE5;color:#065F46;border-color:#A7F3D0}
+.pill.rs-amended{background:#CFFAFE;color:#155E75;border-color:#A5F3FC}
+.pill.rs-consol{background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE}
+.pill.rs-superseded{background:#F1F5F9;color:#475569;border-color:#CBD5E1}
+.pill.rs-historic{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+.pill.rs-enforce{background:#FEE2E2;color:#991B1B;border-color:#FECACA}
+.reg-list{margin:4px 0 8px 18px;padding:0;font-size:.82rem;color:#334155;line-height:1.55}
+.reg-impact{font-size:.8rem;color:#0B3B36;background:var(--mint);border:1px solid #BCE7DF;border-radius:10px;padding:8px 10px}
+.tl-wrap{position:relative;display:flex;gap:0;overflow-x:auto;padding:16px 6px 10px;background:#fff;border:1px solid var(--line);
+ border-radius:14px;box-shadow:var(--sh);margin-bottom:14px}
+.tl-line{position:absolute;left:12px;right:12px;top:31px;height:3px;background:linear-gradient(90deg,#B45309,#0F766E,#7C3AED)}
+.tl-item{position:relative;flex:0 0 150px;padding:0 8px;text-align:center}
+.tl-dot{width:14px;height:14px;border-radius:50%;margin:8px auto 6px;border:3px solid #fff;box-shadow:0 0 0 2px #CBD5E1;position:relative;z-index:1}
+.tl-date{font-size:.72rem;font-weight:800;color:var(--navy)}
+.tl-text{font-size:.68rem;color:#475569;line-height:1.35;margin-top:3px}
+.tl-status{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+/* ===== MFIN industry ===== */
+.src-note{font-size:.72rem;color:var(--muted);margin:-8px 0 12px;font-weight:600}
+.src-note a,.fact-card a{color:var(--em)!important;font-weight:800;text-decoration:none}
+.fact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:6px 0 14px}
+.fact-card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--em2);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}
+.fact-card .fl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.fact-card .fv{font-size:.92rem;font-weight:700;color:var(--navy);margin-top:4px;line-height:1.45}
+.pulse-card{background:linear-gradient(135deg,#FFFFFF 0,#F0FDFA 100%);border:1px solid #BCE7DF;border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}
+.pulse-card .pv{font-size:1.5rem;font-weight:800;color:var(--em)}
+.pulse-card .pl{font-size:.72rem;font-weight:800;text-transform:uppercase;color:var(--ink2);letter-spacing:.05em}
+.pulse-card .pn{font-size:.72rem;color:var(--muted);font-weight:600}
+.readout{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:14px 18px;box-shadow:var(--sh);margin:6px 0 14px}
+.readout li{font-size:.86rem;color:#334155;line-height:1.6;margin-bottom:4px}
+.readout b{color:var(--navy)}
+@media(max-width:640px){.tl-item{flex-basis:120px}.rule-card .rv{font-size:1.1rem}}
+@media print{.reg-card,.rule-card,.fact-card,.pulse-card{box-shadow:none!important;break-inside:avoid}}
+</style>
+"""
+st.markdown(NEW_TABS_CSS, unsafe_allow_html=True)
+
+
 # -----------------------------------------------------------------------------
 # Load live data
 # -----------------------------------------------------------------------------
 now = datetime.now(IST)
-render_html(
-    f'<div class="hero"><div class="hero-row"><div><div class="hero-title">📰 Risk Daily News</div>'
-    f'<div class="hero-sub">India · Microfinance · JLG/SHG · NBFC · Regulatory · Climate · Village &amp; Local News · Live TV · Portfolio Early Warning</div>'
-    f'<div class="hero-time">{now:%A, %d %B %Y · %I:%M %p IST}</div>'
-    f'<div class="hero-chips"><span class="hero-chip">🇮🇳 India-only coverage</span><span class="hero-chip">🏦 Bank-only news excluded</span>'
-    f'<span class="hero-chip">🗣 10 regional languages</span><span class="hero-chip">📺 Live news channels</span><span class="hero-chip">⚡ Rules-based risk scoring</span></div></div>'
-    f'<div class="live-pill"><span class="dot"></span>LIVE · refreshes every {REFRESH_SECONDS // 60} min</div></div></div>'
-)
 
+HERO_HTML = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0 2px 12px;background:transparent;font-family:"Segoe UI Variable Text","Segoe UI",Inter,Arial,sans-serif}
+.hdr{position:relative;overflow:hidden;color:#fff;padding:20px 26px 16px;border-radius:18px;background:#0B1F33;
+ border-bottom:4px solid #F5B942;box-shadow:0 10px 24px rgba(11,31,51,.25)}
+/* three colour themes that cross-fade continuously */
+.bg{position:absolute;inset:0;z-index:0;opacity:0;animation:fade 18s ease-in-out infinite}
+.bg1{background:linear-gradient(115deg,#0B1F33 0%,#0E3A4A 35%,#0F766E 70%,#14B8A6 100%);animation-delay:-1s}
+.bg2{background:linear-gradient(115deg,#0B1F33 0%,#0C4A6E 40%,#0E7490 70%,#06B6D4 100%);animation-delay:5s}
+.bg3{background:linear-gradient(115deg,#1E1B4B 0%,#1E3A8A 35%,#0F766E 75%,#10B981 100%);animation-delay:11s}
+@keyframes fade{0%{opacity:0}8%{opacity:1}36%{opacity:1}44%{opacity:0}100%{opacity:0}}
+/* soft light sweep */
+.shine{position:absolute;top:0;bottom:0;width:35%;z-index:0;left:-40%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);animation:sweep 7s ease-in-out infinite}
+@keyframes sweep{0%{left:-40%}60%{left:110%}100%{left:110%}}
+.glow{position:absolute;z-index:0;width:320px;height:320px;right:-80px;top:-150px;border-radius:50%;
+ background:radial-gradient(circle,rgba(245,185,66,.30),transparent 70%)}
+.top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:28px;
+ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32)}
+.eyebrow{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#A7F3D0;font-weight:800}
+h1{margin:2px 0 0;font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif;font-size:30px;font-weight:800;color:#fff;
+ letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.sub{color:#E0F2F1;font-size:13.5px;margin-top:3px;font-weight:500}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.live{white-space:nowrap;background:rgba(16,185,129,.22);border:1px solid rgba(167,243,208,.6);border-radius:999px;
+ padding:6px 14px;font-size:12.5px;font-weight:800;color:#ECFDF5;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;margin-right:6px;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.75)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.clock{font-size:12.5px;color:#F1F5F9;text-align:right;line-height:1.55;font-weight:600;font-variant-numeric:tabular-nums}
+.clock b{color:#F5B942}
+.act{display:flex;gap:8px}
+.hbtn{height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);
+ color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .2s,transform .15s}
+.hbtn:hover{background:#fff;color:#0B1F33;transform:translateY(-1px)}
+.chips{position:relative;z-index:1;margin-top:10px}
+.chip{display:inline-block;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32);
+ border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;margin:6px 6px 0 0}
+@media(max-width:820px){.right{align-items:flex-start}h1{font-size:24px}}
+</style></head><body>
+<div class="hdr">
+ <div class="bg bg1"></div><div class="bg bg2"></div><div class="bg bg3"></div><div class="shine"></div><div class="glow"></div>
+ <div class="top">
+  <div class="brand">
+   <div class="logo"></div>
+   <div>
+    <div class="eyebrow">Svatantra &middot; Risk Analytics &middot; India</div>
+    <h1>Risk Daily News</h1>
+    <div class="sub">Microfinance &middot; JLG/SHG &middot; NBFC &middot; Regulatory &middot; Climate &middot; Village &amp; Local News &middot; Live TV &middot; Portfolio Early Warning</div>
+   </div>
+  </div>
+  <div class="right">
+   <div class="live"><span class="dot"></span>LIVE &middot; next refresh in <span id="cd">--:--</span></div>
+   <div class="clock"><span id="clk">__NOW__</span><br>Data loaded <b>__LOADED__</b></div>
+   <div class="act">
+    <button class="hbtn" id="bFull" type="button">&#x26F6; Full screen</button>
+    <button class="hbtn" id="bPrint" type="button"> Print / PDF</button>
+   </div>
+  </div>
+ </div>
+ <div class="chips">
+  <span class="chip"> India-only coverage</span><span class="chip"> Bank-only news excluded</span>
+  <span class="chip"> 10 regional languages</span><span class="chip"> Live news channels</span>
+  <span class="chip">⚡ Rules-based risk scoring</span>
+ </div>
+</div>
+<script>
+(function(){
+ var P=null; try{P=window.parent.document;}catch(e){P=null;}
+ var fb=document.getElementById('bFull'), pb=document.getElementById('bPrint');
+ function isFull(){return P&&(P.fullscreenElement||P.webkitFullscreenElement);}
+ function label(){fb.innerHTML=isFull()?'✕ Exit full screen':'&#x26F6; Full screen';}
+ fb.addEventListener('click',function(){
+  if(!P){return;}
+  var d=P.documentElement;
+  try{
+   if(!isFull()){(d.requestFullscreen||d.webkitRequestFullscreen).call(d);}
+   else{(P.exitFullscreen||P.webkitExitFullscreen).call(P);}
+  }catch(e){}
+ });
+ if(P){P.addEventListener('fullscreenchange',label);P.addEventListener('webkitfullscreenchange',label);}
+ pb.addEventListener('click',function(){try{window.parent.print();}catch(e){window.print();}});
+ var left=__REFRESH__, clk=document.getElementById('clk'), cd=document.getElementById('cd');
+ function tick(){
+  clk.textContent=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'2-digit',
+   month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})+' IST';
+  var m=Math.floor(left/60), s=left%60; cd.textContent=m+':'+(s<10?'0':'')+s; if(left>0){left--;}
+ }
+ tick(); setInterval(tick,1000);
+})();
+</script></body></html>"""
+
+components.html(
+    HERO_HTML.replace("__NOW__", now.strftime("%A, %d %B %Y · %I:%M %p IST"))
+             .replace("__LOADED__", now.strftime("%I:%M %p IST"))
+             .replace("__REFRESH__", str(REFRESH_SECONDS)),
+    height=228,
+)
 with st.spinner("Loading and classifying the latest risk news..."):
     news, status = fetch_news()
     market = market_data()
@@ -1762,16 +2605,40 @@ metrics = [
     ("States", len(state_names), "mentioned", "#d97706"),
 ]
 render_html('<div class="metric-grid">' + "".join(metric_card(*item) for item in metrics) + "</div>")
+ticker_rows = filtered.head(15)
+if not ticker_rows.empty:
+    n = len(ticker_rows)
+    line_h = 46
+    seg = 100 / n
+    frames = []
+    for i in range(n):
+        frames.append(f"{i * seg:.3f}%{{transform:translateY(-{i * line_h}px)}}")
+        frames.append(f"{i * seg + seg * 0.85:.3f}%{{transform:translateY(-{i * line_h}px)}}")
+    frames.append(f"100%{{transform:translateY(-{n * line_h}px)}}")
+    lines = [
+        f'<a class="wire-line" href="{safe_url(row.link)}" target="_blank" rel="noopener noreferrer">'
+        f'<span class="wire-n">{idx:02d}/{n:02d}</span>'
+        f'<span class="tick-sev {html.escape(row.severity)}">{html.escape(row.severity)}</span>'
+        f'<span class="wire-t">{html.escape(row.title)}</span>'
+        f'<span class="wire-src">{html.escape(row.source)} · {row.published:%d-%b %I:%M %p}</span></a>'
+        for idx, row in enumerate(ticker_rows.itertuples(index=False), start=1)
+    ]
+    render_html(
+        f'<style>@keyframes wireRoll{{{"".join(frames)}}}</style>'
+        f'<div class="wire"><div class="wire-label"><span class="wire-dot"></span>RISK WIRE</div>'
+        f'<div class="wire-window"><div class="wire-roll" style="animation-duration:{n * 4}s">'
+        f'{"".join(lines)}{lines[0]}</div><div class="wire-bar"></div></div></div>'
+    )
 
 # -----------------------------------------------------------------------------
 # Main pages
 # -----------------------------------------------------------------------------
 tabs = st.tabs([
-    "📋 Executive Brief", "🏦 MFI / NBFC", "🏢 Company Watch", "⚖️ Regulatory", "🌦️ Climate",
-    "🏘️ Village & Local News", "📺 Live TV & Headlines", "🗺️ Geography", "🚨 High Risk",
-    "📈 Risk Trends", "💹 Market", "🗄️ Archive", "📤 Export",
+    "📋 Executive Brief", "🏦 MFI / NBFC", "🏢 Company Watch", "⚖️ Regulatory", "📜 RBI Regulations Library",
+    "📊 MFIN Industry Data", "🌦️ Climate", "🏘️ Village & Local News", "📺 Live TV & Headlines", "🗺️ Geography",
+    "🚨 High Risk", "📈 Risk Trends", "💹 Market", "🗄️ Archive", "📤 Export",
 ])
-(tab_brief, tab_mf, tab_company, tab_reg, tab_climate, tab_local, tab_live,
+(tab_brief, tab_mf, tab_company, tab_reg, tab_rbi_lib, tab_mfin, tab_climate, tab_local, tab_live,
  tab_geo, tab_high, tab_trends, tab_market, tab_archive, tab_export) = tabs
 
 with tab_brief:
@@ -1847,6 +2714,370 @@ with tab_reg:
     if not official.empty:
         render_html(f'<div class="insight"><strong>{len(official)} official / Tier-1 regulatory item(s)</strong><p>Official sources are placed first, followed by media coverage.</p></div>')
     render_cards(regulatory_view.sort_values(["source_tier", "risk_score", "published"], ascending=[True, False, False]), portfolio, columns=2)
+
+# =============================================================================
+# NEW TAB 1 : RBI Regulations Library
+# =============================================================================
+with tab_rbi_lib:
+    reg_df = regulations_frame()
+    in_force_mask = reg_df["status"].isin(["In force", "In force (amended)"])
+    latest_reg = reg_df.iloc[0]
+    render_html(
+        '<div class="reg-hero"><div class="k">Regulatory rulebook · Management view</div>'
+        '<h3>RBI Regulations Library - Microfinance &amp; NBFC (legacy to current)</h3>'
+        '<p>One place for the rules that govern our business - from the 2010 AP crisis and 2011 NBFC-MFI directions to the 2022 '
+        'microfinance framework, the 2025 qualifying-asset change and RBI\'s 28-Nov-2025 consolidation of NBFC instructions into '
+        '35 Master Directions. Every item links to its official / public source.</p>'
+        '<span class="chip">Status: In force · Amended · Consolidated · Superseded · Historic</span>'
+        '<span class="chip">Live RBI feed (last 90 days)</span><span class="chip">Export to CSV / Excel</span></div>'
+    )
+    reg_metrics = [
+        ("Regulations tracked", len(reg_df), "legacy + current", "#5B21B6"),
+        ("In force", int(in_force_mask.sum()), "incl. amended", "#047857"),
+        ("Consolidated / superseded", int(reg_df["status"].isin(["Consolidated (Nov-2025)", "Superseded"]).sum()), "history kept for audit", "#64748B"),
+        ("New (2022 onwards)", int((reg_df["era"] == "New (2022 onwards)").sum()), "current regime", "#0E7490"),
+        ("Enforcement / state", int(reg_df["category"].isin(["Supervisory action", "State law / SRO"]).sum()), "actions, state laws, SRO", "#DC2626"),
+        ("Latest entry", f"{latest_reg['date']:%b-%Y}", latest_reg["issuer"], "#D97706"),
+    ]
+    render_html('<div class="metric-grid">' + "".join(metric_card(*item) for item in reg_metrics) + "</div>")
+
+    section_header("At a glance", "Current microfinance rulebook - key limits", "What applies today")
+    render_html(
+        '<div class="rule-grid">' + "".join(
+            f'<div class="rule-card"><div class="rl">{html.escape(label)}</div><div class="rv">{html.escape(value)}</div>'
+            f'<div class="rn">{html.escape(note)}</div></div>'
+            for label, value, note in REG_KEY_RULES
+        ) + "</div>"
+    )
+
+    reg_sub_cards, reg_sub_timeline, reg_sub_table, reg_sub_live = st.tabs(
+        ["🗂️ Regulation cards", "🕰️ Timeline (old → new)", "📑 Register table", "🔔 Latest from RBI"]
+    )
+
+    with reg_sub_cards:
+        f1, f2, f3, f4 = st.columns([1.3, 1.3, 1, 1.3])
+        chosen_reg_cat = f1.multiselect("Category", REG_CATEGORIES, default=[], key="reg_cat", placeholder="All categories")
+        chosen_reg_status = f2.multiselect("Status", list(REG_STATUS_STYLE.keys()), default=[], key="reg_status", placeholder="All statuses")
+        chosen_era = f3.selectbox("Era", ["All", "New (2022 onwards)", "Legacy (before 2022)"], key="reg_era")
+        reg_search = f4.text_input("Search regulations", key="reg_search", placeholder="qualifying assets, KFS, fraud...")
+
+        reg_view = reg_df.copy()
+        if chosen_reg_cat:
+            reg_view = reg_view[reg_view["category"].isin(chosen_reg_cat)]
+        if chosen_reg_status:
+            reg_view = reg_view[reg_view["status"].isin(chosen_reg_status)]
+        if chosen_era != "All":
+            reg_view = reg_view[reg_view["era"] == chosen_era]
+        if reg_search:
+            haystack = (
+                reg_view["title"] + " " + reg_view["ref"] + " " + reg_view["impact"] + " "
+                + reg_view["provisions"].apply(" ".join) + " " + reg_view["applies"]
+            ).str.lower()
+            reg_view = reg_view[haystack.str.contains(reg_search.lower(), regex=False)]
+
+        chart_left, chart_right = st.columns(2)
+        with chart_left:
+            st.caption("Regulations by category (current filter)")
+            if not reg_view.empty:
+                st.bar_chart(reg_view["category"].value_counts(), color="#7C3AED")
+        with chart_right:
+            st.caption("Regulations by status (current filter)")
+            if not reg_view.empty:
+                st.bar_chart(reg_view["status"].value_counts(), color="#0F766E")
+
+        section_header("Rulebook", "Regulation cards", f"{len(reg_view)} of {len(reg_df)} shown · newest first")
+        if reg_view.empty:
+            st.info("No regulation matches the current filters.")
+        else:
+            reg_columns = st.columns(2)
+            for index, row in enumerate(reg_view.itertuples(index=False)):
+                with reg_columns[index % 2]:
+                    render_html(reg_card(row))
+
+    with reg_sub_timeline:
+        section_header("Evolution", "From the 2010 AP crisis to the 2025 consolidation", "Scroll sideways ➜")
+        render_html(reg_timeline_html(reg_df))
+        per_year = reg_df.groupby(["year", "era"]).size().unstack(fill_value=0)
+        st.caption("Number of key regulations / actions per year")
+        st.bar_chart(per_year, color=["#B45309", "#0F766E"][: len(per_year.columns)])
+        render_html(
+            '<div class="insight"><strong>How to read this</strong><p>Legacy (before 2022) = entity-based NBFC-MFI rules with '
+            'pricing caps and qualifying-asset tests. New regime (2022 onwards) = activity-based rules that apply to every lender '
+            'giving microfinance loans, with household-income and repayment-to-income limits, followed by conduct (KFS, penal '
+            'charges), fraud-risk, bureau-reporting and the Nov-2025 consolidation.</p></div>'
+        )
+
+    with reg_sub_table:
+        section_header("Audit register", "All regulations - tabular view", f"{len(reg_df)} rows")
+        reg_table = reg_df[["date", "status", "category", "issuer", "title", "ref", "applies", "impact", "url"]].copy()
+        reg_table["key provisions"] = reg_df["provisions"].apply(lambda points: " | ".join(points))
+        st.dataframe(
+            reg_table,
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "date": st.column_config.DateColumn("Date", format="DD-MMM-YYYY"),
+                "url": st.column_config.LinkColumn("Source", display_text="Open ↗"),
+                "title": st.column_config.TextColumn("Regulation", width="large"),
+                "impact": st.column_config.TextColumn("Management takeaway", width="large"),
+            },
+        )
+        reg_export = reg_table.copy()
+        reg_export["date"] = reg_export["date"].dt.strftime("%Y-%m-%d")
+        dl1, dl2 = st.columns(2)
+        with dl1:
+            st.download_button(
+                "Download regulations register (CSV)",
+                reg_export.to_csv(index=False).encode("utf-8-sig"),
+                f"RBI_Regulations_Register_{now:%Y-%m-%d}.csv",
+                "text/csv",
+                use_container_width=True,
+            )
+        with dl2:
+            reg_xlsx = None
+            try:
+                reg_buffer = io.BytesIO()
+                with pd.ExcelWriter(reg_buffer, engine="openpyxl") as writer:
+                    reg_export.to_excel(writer, sheet_name="RBI Regulations", index=False)
+                reg_xlsx = reg_buffer.getvalue()
+            except Exception:
+                reg_xlsx = None
+            if reg_xlsx:
+                st.download_button(
+                    "Download regulations register (Excel)",
+                    reg_xlsx,
+                    f"RBI_Regulations_Register_{now:%Y-%m-%d}.xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True,
+                )
+            else:
+                st.button("Excel unavailable", disabled=True, use_container_width=True, key="reg_xlsx_na")
+
+    with reg_sub_live:
+        section_header("New & upcoming", "Latest RBI notifications / press releases", "NBFC & microfinance relevant · last 90 days")
+        try:
+            rbi_items, rbi_status = fetch_rbi_updates()
+        except Exception:
+            rbi_items, rbi_status = [], {"ok": 0, "failed": 0, "items": 0}
+        st.caption(f"RBI feeds reachable: {rbi_status['ok']}/{rbi_status['ok'] + rbi_status['failed']} · Relevant items: {rbi_status['items']}")
+        render_html(
+            '<div class="insight"><strong>Use this to keep the library current</strong><p>New circulars that matter for NBFCs / '
+            'microfinance appear here automatically. When a new direction is issued, add one row to <b>RBI_REGULATIONS</b> in the '
+            'script so it joins the management register. Always read the official text on rbi.org.in before acting.</p></div>'
+        )
+        if not rbi_items:
+            st.info("No RBI items received. Check internet / proxy access to rbi.org.in and press Refresh News.")
+        else:
+            rbi_columns = st.columns(2)
+            for index, item in enumerate(rbi_items[:40]):
+                with rbi_columns[index % 2]:
+                    render_html(simple_news_card(item["title"], item["link"], item["source"], item["published"], "RBI update", "reg"))
+
+# =============================================================================
+# NEW TAB 2 : MFIN / Industry Performance Data
+# =============================================================================
+with tab_mfin:
+    m = MFIN_LATEST
+    render_html(
+        f'<div class="mfin-hero"><div class="k">Industry performance · Open-source data</div>'
+        f'<h3>Microfinance Industry Dashboard - {html.escape(m["edition"])}</h3>'
+        f'<p>Industry data as on <b>{html.escape(m["as_of"])}</b> (released {html.escape(m["released"])}). Primary source: MFIN MicroMeter '
+        f'(credit-bureau data from CRIF High Mark covering the whole industry), cross-checked with SIDBI Microfinance Pulse. '
+        f'Every figure below carries its source; values marked "derived" are calculated here from published numbers.</p>'
+        f'<span class="chip">MFIN MicroMeter</span><span class="chip">SIDBI Microfinance Pulse</span>'
+        f'<span class="chip">Lender-wise · Trend · Asset quality · Geography</span></div>'
+    )
+
+    fall_from_peak = (m["peak_glp_cr"] - m["glp_cr"]) / m["peak_glp_cr"] * 100
+    avg_per_borrower = m["glp_cr"] * 1e7 / (m["borrowers_cr"] * 1e7)
+    mfin_metrics = [
+        ("Industry GLP", fmt_cr(m["glp_cr"]), f"YoY {m['glp_yoy']:+.1f}% · QoQ {m['glp_qoq']:+.1f}%", "#0F766E"),
+        ("Disbursement (qtr)", fmt_cr(m["disb_cr"]), f"YoY {m['disb_yoy']:+.1f}%", "#2563EB"),
+        ("PAR 31-180", f"{m['par_31_180']:.1f}%", f"vs {m['par_31_180_prev']:.1f}% a year ago", "#047857"),
+        ("PAR 180+", fmt_cr(m["par_180_cr"]), f"~{m['par_180_share']:.0f}% of GLP (legacy stock)", "#DC2626"),
+        ("Unique borrowers", f"{m['borrowers_cr']:.1f} Cr", f"vs {m['borrowers_prev_cr']:.1f} Cr a year ago", "#7C3AED"),
+        ("Active loans", f"{m['accounts_cr']:.1f} Cr", f"vs {m['accounts_prev_cr']:.1f} Cr a year ago", "#D97706"),
+        ("NBFC-MFI funding (qtr)", fmt_cr(m["nbfcmfi_funding_cr"]), f"YoY {m['funding_yoy']:+.1f}% · banks {m['bank_share_of_funding']:.1f}%", "#0E7490"),
+        ("Below peak GLP", f"{fall_from_peak:.1f}%", f"vs {fmt_cr(m['peak_glp_cr'])} in {m['peak_label']} (derived)", "#EA580C"),
+    ]
+    render_html('<div class="metric-grid">' + "".join(metric_card(*item) for item in mfin_metrics) + "</div>")
+    render_html(f'<div class="src-note">Sources: {src_links("S3 S4 S5")} · Avg. GLP per unique borrower ≈ ₹{avg_per_borrower:,.0f} (derived, indicative).</div>')
+
+    section_header("Management read-out", "What the latest industry data says", f"As on {m['as_of']}")
+    render_html(
+        '<div class="readout"><ul>'
+        f'<li><b>Book still shrinking YoY, stabilising QoQ:</b> GLP {fmt_cr(m["glp_cr"])} ({m["glp_yoy"]:+.1f}% YoY, {m["glp_qoq"]:+.1f}% QoQ) '
+        f'after two quarters of sequential growth; still ~{fall_from_peak:.0f}% below the {m["peak_label"]} peak.</li>'
+        f'<li><b>Fresh delinquency normalised:</b> PAR 31-180 at {m["par_31_180"]:.1f}% vs {m["par_31_180_prev"]:.1f}% a year ago and ~6.5% peak (Dec-2024) - '
+        'but flat versus June, so improvement has plateaued.</li>'
+        f'<li><b>Legacy stock remains:</b> {fmt_cr(m["par_180_cr"])} (~{m["par_180_share"]:.0f}% of GLP) is 180+ DPD - watch write-off and credit-cost guidance.</li>'
+        '<li><b>Lender mix shifting to NBFC-MFIs:</b> NBFC-MFIs grew +9.5% YoY to 44.9% share; banks fell -33.4% (partly reclassification to retail, '
+        'which RBI requires to be reclassified back within six months - may change reported ratios).</li>'
+        f'<li><b>Fewer, larger borrowers:</b> unique borrowers {m["borrowers_cr"]:.1f} Cr vs {m["borrowers_prev_cr"]:.1f} Cr; guardrails (max 3 lenders, ₹2 lakh cap) '
+        'are concentrating lending on existing, credit-tested customers.</li>'
+        '<li><b>State watch-list:</b> Rajasthan (PAR 31-180 ~2.9%), Madhya Pradesh (~2.3%) and Uttar Pradesh (~1.9%) are the highest among top-15 states.</li>'
+        f'</ul><div class="src-note" style="margin:6px 0 0">Sources: {src_links("S3 S4 S5 S8")}</div></div>'
+    )
+
+    mf_sub_lender, mf_sub_trend, mf_sub_geo, mf_sub_pulse, mf_sub_src = st.tabs(
+        ["🏦 Lender-wise", "📈 Trends", "🗺️ Geography", "🔁 Cross-check: SIDBI Pulse", "🔗 Sources & live updates"]
+    )
+
+    with mf_sub_lender:
+        section_header("Market structure", "Portfolio & asset quality by lender type", f"As on {m['as_of']}")
+        lender_df = pd.DataFrame(MFIN_LENDER_MIX)
+        lc_left, lc_right = st.columns([1.1, 1])
+        with lc_left:
+            st.caption("Share of industry portfolio (%)")
+            st.bar_chart(lender_df.set_index("Lender type")["Share %"], color="#0F766E")
+        with lc_right:
+            st.caption("PAR 31-180 %: now vs a year ago")
+            par_compare = lender_df.dropna(subset=["PAR 31-180 %"]).set_index("Lender type")[["PAR 31-180 % (yr ago)", "PAR 31-180 %"]]
+            try:
+                st.bar_chart(par_compare, color=["#F59E0B", "#0F766E"], stack=False)
+            except TypeError:
+                st.bar_chart(par_compare, color=["#F59E0B", "#0F766E"])
+        st.caption("YoY portfolio growth by lender type (%)")
+        st.bar_chart(lender_df.dropna(subset=["YoY %"]).set_index("Lender type")["YoY %"], color="#2563EB")
+        st.dataframe(
+            lender_df,
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "Portfolio (₹ Cr)": st.column_config.NumberColumn("Portfolio (₹ Cr)", format="%,d"),
+                "Share %": st.column_config.ProgressColumn("Share %", min_value=0, max_value=100, format="%.1f%%"),
+                "YoY %": st.column_config.NumberColumn("YoY %", format="%+.1f%%"),
+                "PAR 31-180 %": st.column_config.NumberColumn("PAR 31-180 %", format="%.1f%%"),
+                "PAR 31-180 % (yr ago)": st.column_config.NumberColumn("PAR 31-180 % (yr ago)", format="%.1f%%"),
+            },
+        )
+        render_html(f'<div class="src-note">Sources: {src_links("S3 S4")}</div>')
+
+    with mf_sub_trend:
+        section_header("Cycle view", "Industry trend - peak, stress and recovery", "Published quarter-end points only")
+        trend_df = pd.DataFrame(MFIN_TREND)
+        trend_df["Quarter end"] = pd.to_datetime(trend_df["Quarter end"])
+        trend_idx = trend_df.set_index("Quarter end")
+        t1, t2 = st.columns(2)
+        with t1:
+            st.caption("Gross loan portfolio (₹ Cr)")
+            st.bar_chart(trend_idx["GLP (₹ Cr)"].dropna(), color="#0F766E")
+        with t2:
+            st.caption("PAR 31-180 (%) - stress peak Dec-2024, normalised by 2026")
+            st.line_chart(trend_idx["PAR 31-180 %"].dropna(), color="#DC2626")
+        t3, t4 = st.columns(2)
+        with t3:
+            st.caption("Unique borrowers & active loans (Crore)")
+            st.line_chart(trend_idx[["Unique borrowers (Cr)", "Active loans (Cr)"]].dropna(how="all"), color=["#7C3AED", "#D97706"])
+        with t4:
+            st.caption("Quarterly disbursement (₹ Cr)")
+            st.bar_chart(trend_idx["Disbursement (₹ Cr)"].dropna(), color="#2563EB")
+        trend_show = trend_df.copy()
+        trend_show["Quarter end"] = trend_show["Quarter end"].dt.strftime("%d-%b-%Y")
+        st.dataframe(trend_show, hide_index=True, use_container_width=True)
+        render_html(
+            f'<div class="src-note">Blank cells = figure not published in the sources used (not zero). Mar-2025 and Mar-2026 GLP are rounded '
+            f'(₹3.75 / ₹3.25 lakh Cr). Sources: {src_links("S2 S3 S4 S5 S7 S8")}</div>'
+        )
+
+    with mf_sub_geo:
+        section_header("Where the book sits", "Geography & state stress", "MFIN MicroMeter")
+        render_html(
+            '<div class="fact-grid">' + "".join(
+                f'<div class="fact-card"><div class="fl">{html.escape(label)}</div><div class="fv">{html.escape(value)}</div>'
+                f'<div class="src-note" style="margin:6px 0 0">Source: {src_links(sid)}</div></div>'
+                for label, value, sid in MFIN_GEO_FACTS
+            ) + "</div>"
+        )
+        state_df = pd.DataFrame(MFIN_STATE_STRESS)
+        g1, g2 = st.columns([1, 1.2])
+        with g1:
+            st.caption("Highest PAR 31-180 among top-15 MFI states (Sep-2026)")
+            st.bar_chart(state_df.set_index("State")["PAR 31-180 % (Sep-2026)"], color="#DC2626")
+        with g2:
+            st.dataframe(state_df, hide_index=True, use_container_width=True)
+            if portfolio is not None and not portfolio.empty:
+                own = portfolio.groupby("State", as_index=False).agg(POS=("POS", "sum"))
+                own["Our share %"] = own["POS"] / own["POS"].sum() * 100 if own["POS"].sum() else 0.0
+                watch = own[own["State"].str.casefold().isin([s.casefold() for s in state_df["State"]])]
+                if not watch.empty:
+                    render_html(
+                        f'<div class="alert-box"><strong>Our exposure to industry watch-list states:</strong> '
+                        f'{watch["Our share %"].sum():.1f}% of uploaded POS ({", ".join(watch["State"])}).</div>'
+                    )
+                else:
+                    render_html('<div class="ok-box">No uploaded portfolio exposure to the industry watch-list states.</div>')
+            else:
+                st.caption("Tip: upload the optional portfolio file in the sidebar to compare our state exposure with industry stress states.")
+
+    with mf_sub_pulse:
+        p = SIDBI_PULSE
+        section_header("Second source", f"SIDBI {p['edition']}", f"As of {p['as_of']} · Equifax bureau data")
+        render_html(
+            '<div class="fact-grid">'
+            f'<div class="pulse-card"><div class="pl">Portfolio outstanding</div><div class="pv">{p["pos"]}</div><div class="pn">{p["pos_note"]}</div></div>'
+            f'<div class="pulse-card"><div class="pl">Active borrowers</div><div class="pv">{p["borrowers"]}</div><div class="pn">{p["borrowers_note"]}</div></div>'
+            f'<div class="pulse-card"><div class="pl">Disbursement (qtr)</div><div class="pv">{p["disb"]}</div><div class="pn">{p["disb_note"]}</div></div>'
+            f'<div class="pulse-card"><div class="pl">30+ DPD</div><div class="pv">{p["dpd30"]}</div><div class="pn">{p["dpd30_note"]}</div></div>'
+            '</div>'
+        )
+        compare = pd.DataFrame(
+            [
+                {"Metric": "Portfolio (₹ lakh Cr)", "MFIN MicroMeter (CRIF)": round(m["glp_cr"] / 100000, 2), "SIDBI Pulse (Equifax)": 3.29},
+                {"Metric": "Disbursement in Jul-Sep 2026 (₹ Cr)", "MFIN MicroMeter (CRIF)": m["disb_cr"], "SIDBI Pulse (Equifax)": 58279},
+                {"Metric": "Delinquency (%)", "MFIN MicroMeter (CRIF)": m["par_31_180"], "SIDBI Pulse (Equifax)": 1.8},
+            ]
+        )
+        st.dataframe(compare, hide_index=True, use_container_width=True)
+        render_html(
+            f'<div class="insight"><strong>Why the two sources differ</strong><p>MFIN uses CRIF High Mark bureau data; SIDBI Pulse uses '
+            f'Equifax. Coverage, borrower definitions (unique vs active) and delinquency buckets (PAR 31-180 vs 30+ DPD) differ, so '
+            f'compare direction of change rather than exact levels. Both show the same picture: modest growth, sharply better asset '
+            f'quality, larger ticket sizes. Sources: {src_links("S6 S3")}</p></div>'
+        )
+
+    with mf_sub_src:
+        section_header("Evidence", "Source register", "Every figure in this tab maps to one of these")
+        src_df = pd.DataFrame([{"ID": sid, "Source": name, "Link": url} for sid, (name, url) in MFIN_SOURCES.items()])
+        st.dataframe(src_df, hide_index=True, use_container_width=True, column_config={"Link": st.column_config.LinkColumn("Link", display_text="Open ↗")})
+
+        section_header("Where to get more", "Other open-source industry data", "Public, free to access")
+        render_html(
+            '<div class="fact-grid">' + "".join(
+                f'<div class="fact-card"><div class="fl">{html.escape(name)}</div><div class="fv">{html.escape(desc)}</div>'
+                f'<div class="src-note" style="margin:6px 0 0"><a href="{safe_url(url)}" target="_blank" rel="noopener noreferrer">Open ↗</a></div></div>'
+                for name, desc, url in MFIN_OTHER_SOURCES
+            ) + "</div>"
+        )
+
+        all_industry = io.StringIO()
+        all_industry.write("# Lender mix\n")
+        pd.DataFrame(MFIN_LENDER_MIX).to_csv(all_industry, index=False)
+        all_industry.write("\n# Trend\n")
+        pd.DataFrame(MFIN_TREND).to_csv(all_industry, index=False)
+        all_industry.write("\n# State stress\n")
+        pd.DataFrame(MFIN_STATE_STRESS).to_csv(all_industry, index=False)
+        all_industry.write("\n# Sources\n")
+        src_df.to_csv(all_industry, index=False)
+        st.download_button(
+            "Download industry data with sources (CSV)",
+            all_industry.getvalue().encode("utf-8-sig"),
+            f"MFIN_Industry_Data_{now:%Y-%m-%d}.csv",
+            "text/csv",
+        )
+
+        section_header("Live", "Latest industry-data coverage in the media", "MFIN · SIDBI · CRIF · Sa-Dhan · last 45 days")
+        try:
+            industry_news = fetch_industry_news()
+        except Exception:
+            industry_news = []
+        if not industry_news:
+            st.info("No industry-data news received. Check internet / proxy access and press Refresh News.")
+        else:
+            news_columns = st.columns(2)
+            for index, item in enumerate(industry_news):
+                with news_columns[index % 2]:
+                    render_html(simple_news_card(item["title"], item["link"], item["source"], item["published"], "Industry data", "source"))
 
 with tab_climate:
     section_header("Physical-risk monitoring", "Climate Risk", f"{len(climate_view)} events")
