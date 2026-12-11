@@ -15,8 +15,7 @@ Install:
 
 Run:
     python -m streamlit run risk_daily_news.py --server.port 8501 --server.address 0.0.0.0
-"""
-
+""" 
 from __future__ import annotations
 
 import hashlib
@@ -40,7 +39,7 @@ from typing import Any, Iterable
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
-
+from rdnfk_chatbot import install_chatbot
 # -----------------------------------------------------------------------------
 # App configuration
 # -----------------------------------------------------------------------------
@@ -2433,6 +2432,7 @@ h1{margin:2px 0 0;font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-
 .hbtn{height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);
  color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .2s,transform .15s}
 .hbtn:hover{background:#fff;color:#0B1F33;transform:translateY(-1px)}
+.hbtn.chat{background:#F5B942;color:#0B1F33;border-color:#F5B942}
 .chips{position:relative;z-index:1;margin-top:10px}
 .chip{display:inline-block;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32);
  border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;margin:6px 6px 0 0}
@@ -2455,6 +2455,7 @@ h1{margin:2px 0 0;font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-
    <div class="act">
     <button class="hbtn" id="bFull" type="button">&#x26F6; Full screen</button>
     <button class="hbtn" id="bPrint" type="button"> Print / PDF</button>
+    <button class="hbtn chat" id="bChat" type="button">💬 RDNFK Chatbot</button>
    </div>
   </div>
  </div>
@@ -2480,6 +2481,12 @@ h1{margin:2px 0 0;font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-
  });
  if(P){P.addEventListener('fullscreenchange',label);P.addEventListener('webkitfullscreenchange',label);}
  pb.addEventListener('click',function(){try{window.parent.print();}catch(e){window.print();}});
+  var cb=document.getElementById('bChat');
+ cb.addEventListener('click',function(){
+  var W=null; try{W=window.parent;}catch(e){W=null;}
+  if(W&&W.RDNFK_open){W.RDNFK_open();}
+  else{cb.textContent='⏳ Loading data...';setTimeout(function(){cb.textContent='💬 RDNFK Chatbot';},2500);}
+ });
  var left=__REFRESH__, clk=document.getElementById('clk'), cd=document.getElementById('cd');
  function tick(){
   clk.textContent=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'2-digit',
@@ -2629,7 +2636,17 @@ if not ticker_rows.empty:
         f'<div class="wire-window"><div class="wire-roll" style="animation-duration:{n * 4}s">'
         f'{"".join(lines)}{lines[0]}</div><div class="wire-bar"></div></div></div>'
     )
-
+install_chatbot(
+    df=df, local_df=local_df, live_df=live_df, market=market, now=now,
+    lookback_hours=LOOKBACK_HOURS, company_patterns=COMPANY_PATTERNS, market_symbols=MARKET_SYMBOLS,
+    states=STATES, state_aliases=STATE_ALIASES,
+    regulations=RBI_REGULATIONS, key_rules=REG_KEY_RULES,
+    mfin={
+        "latest": MFIN_LATEST, "lenders": MFIN_LENDER_MIX, "trend": MFIN_TREND,
+        "states": MFIN_STATE_STRESS, "geo": [list(x) for x in MFIN_GEO_FACTS],
+        "sidbi": SIDBI_PULSE, "sources": {k: list(v) for k, v in MFIN_SOURCES.items()},
+    },
+)
 # -----------------------------------------------------------------------------
 # Main pages
 # -----------------------------------------------------------------------------
