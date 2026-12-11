@@ -4,12 +4,13 @@
 * Opens from the "💬 RDNFK Chatbot" button in the page header (beside Print / PDF).
 * Floating chat window (classic chatbot style) that answers ON THE PAGE.
 * Answers ONLY from the data already loaded on the page: risk news, companies, states,
-  climate, village/local news, live headlines, market prices, RBI Regulations Library
-  and MFIN industry data. No external AI service, no API key, no data leaves the page.
+  climate, village/local news, live headlines, market prices, RBI Regulations Library,
+  MFIN industry data and the Svatantra company profile.
+  No external AI service, no API key, no data leaves the page.
 * Works for every user who opens the dashboard URL. Chat history is kept per browser tab
   (sessionStorage), so it survives the 5-minute auto-refresh.
 
-Usage (inside risk_daily_news.py, after df / local_df / live_df / market are ready):
+Usage (inside risk_daily_news_app.py, after df / local_df / live_df / market are ready):
     from rdnfk_chatbot import install_chatbot
     install_chatbot(df=df, local_df=local_df, live_df=live_df, market=market, now=now, ...)
 """
@@ -23,6 +24,46 @@ import pandas as pd
 import streamlit.components.v1 as components
 
 STREAM_CLIMATE = "Climate Risk"
+
+
+# -----------------------------------------------------------------------------
+# Svatantra company profile (PUBLIC information only - anyone on the portal sees it)
+# Verify / complete from https://www.svatantramicrofin.com before go-live.
+# Empty lists are simply not shown in answers.
+# -----------------------------------------------------------------------------
+SVATANTRA_PROFILE: dict = {
+    "name": "Svatantra Microfin Private Limited",
+    "website": "https://www.svatantramicrofin.com",
+    "about": (
+        "Svatantra is an RBI-registered NBFC-MFI that gives collateral-free microfinance loans, "
+        "mainly to rural women through the Joint Liability Group (JLG) model. "
+        "It is part of the Aditya Birla Group."
+    ),
+    "facts": [
+        # (label, value) - verify each against the website before go-live
+        ("Founded", "2012"),
+        ("Founder & Chairperson", "Ananya Birla"),
+        ("Group", "Aditya Birla Group"),
+        ("Regulator / category", "RBI - NBFC-MFI"),
+        ("Headquarters", "Mumbai, Maharashtra"),
+        ("Core business", "JLG microfinance loans to women; also retail / other loans"),
+        ("Acquisition", "Chaitanya India Fin Credit Pvt Ltd (CIFCPL), acquired from Navi in 2024"),
+    ],
+    # Leadership - add exactly as shown on the website, e.g. ("Name Surname", "Managing Director & CEO")
+    "management": [
+        ("Ananya Birla", "Founder & Chairperson"),
+    ],
+    "board": [],
+    # Public scale numbers with "as of" date, e.g. ("AUM", "₹X,XXX Cr", "Mar-2026")
+    "scale": [],
+    "products": [],
+    "ratings": [],  # e.g. ("CRISIL", "A+ / Stable", "Mon-YYYY")
+    "links": [
+        ("Official website", "https://www.svatantramicrofin.com"),
+        ("Aditya Birla Group", "https://www.adityabirla.com"),
+    ],
+    "updated": "Dec-2026",
+}
 
 
 # -----------------------------------------------------------------------------
@@ -132,6 +173,7 @@ def build_chat_kb(
         "summary": summary, "news": news_rows, "local": local_rows, "live": live_rows,
         "companies": companies, "states": state_rows, "market": market_rows,
         "regs": regs, "rules": [list(x) for x in key_rules], "mfin": mfin,
+        "svat": SVATANTRA_PROFILE,
     }
 
 
@@ -207,8 +249,9 @@ CHAT_ENGINE_JS = r"""
     '<button class="rd-send" id="rd-send" type="button" title="Send" aria-label="Send">➤</button></div>' +
     '<div class="rd-foot">RDNFK · Risk Daily News assistant · answers use only the data on this page · Developed by Faiz Khan</div>';
 
-  var SUGGEST = ["Today's summary", "Top critical risks", "Svatantra news", "MFIN latest PAR", "Lender-wise share",
-                 "Qualifying assets rule", "Latest RBI rules", "Bihar news", "Climate alerts", "Village news alerts", "Help"];
+  var SUGGEST = ["Today's summary", "Top critical risks", "About Svatantra", "Svatantra news", "MFIN latest PAR",
+                 "Lender-wise share", "Qualifying assets rule", "Model risk management", "Latest RBI rules",
+                 "Bihar news", "Climate alerts", "Village news alerts", "Help"];
 
   var style = document.createElement('style'); style.id = 'rdnfk-style'; style.textContent = CSS; document.head.appendChild(style);
   var panel = document.createElement('div'); panel.id = 'rdnfk-panel';
@@ -267,13 +310,14 @@ CHAT_ENGINE_JS = r"""
     var line = s ? '<br>Right now the page has <b>' + s.events + '</b> risk events (<b>' + s.critical + '</b> critical, <b>' + s.high +
       '</b> high) from the last ' + s.window + 'h, ' + k.regs.length + ' RBI regulations and MFIN industry data.' : '';
     return 'Hi 👋 I am <b>RDNFK Chatbot</b>, your Risk Daily News assistant.' + line +
-      '<br><br>Ask me about news, companies, states, climate, village news, RBI regulations or MFIN industry numbers. Tap a suggestion below to start.'; }
+      '<br><br>Ask me about news, companies, states, climate, village news, RBI regulations, MFIN industry numbers or Svatantra. Tap a suggestion below to start.'; }
 
   function helpText() { return '<b>You can ask things like:</b><ul>' +
     '<li>Today\'s summary · how many critical events</li><li>Top critical / high risks</li>' +
-    '<li>Company news: <i>CreditAccess</i>, <i>Spandana</i>, <i>Svatantra</i>, <i>Satin</i>...</li>' +
+    '<li>Svatantra: <i>About Svatantra</i>, <i>Svatantra management</i>, <i>Svatantra board</i>, <i>Svatantra website</i>, <i>Svatantra news</i></li>' +
+    '<li>Company news: <i>CreditAccess</i>, <i>Spandana</i>, <i>Satin</i>...</li>' +
     '<li>State news: <i>Bihar</i>, <i>Rajasthan</i>, <i>Odisha</i>...</li>' +
-    '<li>RBI rules: <i>qualifying assets</i>, <i>KFS</i>, <i>household income limit</i>, <i>latest RBI rules</i>, <i>old RBI rules</i></li>' +
+    '<li>RBI rules: <i>qualifying assets</i>, <i>KFS</i>, <i>model risk management</i>, <i>credit risk</i>, <i>latest RBI rules</i>, <i>old RBI rules</i></li>' +
     '<li>MFIN data: <i>industry GLP</i>, <i>PAR</i>, <i>lender-wise share</i>, <i>borrowers</i>, <i>trend</i>, <i>SIDBI pulse</i></li>' +
     '<li>Climate alerts · village news in Hindi / Tamil... · live headlines · stock prices</li></ul>' +
     '<div class="rd-meta">Answers use only the data loaded on this page. Always open the source link before acting.</div>'; }
@@ -446,15 +490,67 @@ CHAT_ENGINE_JS = r"""
     if (v.length) { out += '<b>Headlines</b>' + liveList(v, 2); }
     return out; }
 
+  // ---------------- RDNFK full form + Svatantra profile ----------------
+  function fullFormAns() {
+    return '<b>RDNFK</b> stands for <b>Risk Daily News Faiz Khan</b>.';
+  }
+
+  function svatList(rows, cols) {
+    return '<table><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (v, i) {
+        return '<td>' + (i === 0 ? '<b>' + esc(v) + '</b>' : esc(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  }
+
+  function svatAns(ql) {
+    var k = K(), p = k.svat;
+    if (!p) { return 'Svatantra profile is not loaded. Please add SVATANTRA_PROFILE to the chatbot file.'; }
+    var site = a(p.website, 'Official website ↗');
+    if (/management|leader|ceo|\bmd\b|cfo|cro|team|head|who runs|founder|chair/.test(ql)) {
+      return '<b>' + esc(p.name) + ' — Management</b>' +
+        (p.management.length ? svatList(p.management, ['Name', 'Role']) : '<br>Management list not added yet.') +
+        (p.board.length ? '<b>Board of Directors</b>' + svatList(p.board, ['Name', 'Role']) : '') +
+        '<div class="rd-meta">Source: ' + site + ' (profile updated ' + esc(p.updated) + ')</div>';
+    }
+    if (/board|director/.test(ql)) {
+      return '<b>' + esc(p.name) + ' — Board of Directors</b>' +
+        (p.board.length ? svatList(p.board, ['Name', 'Role']) : '<br>Board list not added yet.') +
+        '<div class="rd-meta">Source: ' + site + '</div>';
+    }
+    if (/aum|portfolio|branch|customer|client|employee|state|scale|size|presence/.test(ql) && p.scale.length) {
+      return '<b>' + esc(p.name) + ' — Scale</b>' + svatList(p.scale, ['Metric', 'Value', 'As of']) +
+        '<div class="rd-meta">Source: ' + site + '</div>';
+    }
+    if (/rating|crisil|icra|care|india ratings/.test(ql) && p.ratings.length) {
+      return '<b>' + esc(p.name) + ' — Credit ratings</b>' + svatList(p.ratings, ['Agency', 'Rating', 'As of']) +
+        '<div class="rd-meta">Source: ' + site + '</div>';
+    }
+    if (/website|link|contact|url/.test(ql)) {
+      return '<b>' + esc(p.name) + ' — Links</b><ul>' + p.links.map(function (l) { return '<li>' + a(l[1], l[0]) + '</li>'; }).join('') + '</ul>';
+    }
+    var news = k.news.filter(function (n) { return n.co.indexOf('Svatantra Microfin') >= 0; });
+    var out = '<b>' + esc(p.name) + '</b><br>' + esc(p.about) + svatList(p.facts, ['Item', 'Details']);
+    if (p.management.length) { out += '<b>Management</b>' + svatList(p.management.slice(0, 6), ['Name', 'Role']); }
+    if (p.scale.length) { out += '<b>Scale</b>' + svatList(p.scale, ['Metric', 'Value', 'As of']); }
+    if (p.products.length) { out += '<b>Products:</b> ' + p.products.map(esc).join(', ') + '<br>'; }
+    out += '<b>In the news (last ' + k.summary.window + 'h):</b> ' + plural(news.length, 'story', 'stories') +
+      (news.length ? newsList(news, 3) : '<br>');
+    out += '<div class="rd-meta">Source: ' + site + ' · ask “Svatantra management”, “Svatantra board”, “Svatantra website” or “Svatantra news”.</div>';
+    return out;
+  }
+
+  // ---------------- router ----------------
   function answer(q) { var k = K(); var ql = low(q).trim(); var ts = toks(q);
     if (!k) { return 'The page data is still loading. Please try again in a few seconds.'; }
     if (!ql || /^(hi+|hello|hey|namaste|good (morning|afternoon|evening))\b/.test(ql)) { return welcome(); }
     if (/\b(help|what can you|how to use|commands?)\b/.test(ql)) { return helpText(); }
+    if (/rdnfk|full ?form|stands? for|your name|who are you|who made you|who built you|who developed/.test(ql)) { return fullFormAns(); }
+    if (/svatantra|svatantr|swatantra/.test(ql) && !/\b(news|latest|today|headline|stock|price)\b/.test(ql)) { return svatAns(ql); }
+    if (/\b(our company|my company|about company)\b/.test(ql)) { return svatAns(ql); }
     var c = findCompany(ql); if (c) { return companyAns(c); }
     var s = findState(ql); if (s) { return stateAns(s); }
     if (/\b(mfin|micrometer|industry|glp|gross loan|sidbi|pulse|lender[- ]?(type|wise|mix)|market share|nbfc-?mfi share|sfb share|unique borrowers?|active loans?|par ?31|par ?180|par|delinquen|disburs)/.test(ql)
         && !/\b(rbi|circular|direction)/.test(ql)) { return mfinAns(ql); }
-    if (/\b(rbi|regulat|circular|direction|guideline|master|qualifying|kfs|key fact|penal|kyc|fraud risk|digital lending|sbr|scale based|guardrail|ombudsman|household income|indebted|pricing|interest cap|prepayment|repayment|lenders per|compliance|law|ordinance)/.test(ql)) { return regAns(ql, ts); }
+    if (/\b(rbi|regulat|circular|direction|guideline|guidance|master|qualifying|kfs|key fact|penal|kyc|fraud risk|digital lending|sbr|scale based|guardrail|ombudsman|household income|indebted|pricing|interest cap|prepayment|repayment|lenders per|compliance|law|ordinance|risk management|model risk|mrm|credit risk|outsourcing|it governance|climate risk disclosure|free-ai|ai model)/.test(ql)) { return regAns(ql, ts); }
     if (/\b(critical|high risk|high-risk|top risk|priority|escalat|severe|urgent)/.test(ql)) { return sevAns(ql); }
     if (/\b(village|local|regional|hindi|marathi|tamil|telugu|kannada|bengali|odia|gujarati|malayalam|punjabi|language|harass|suicide)/.test(ql)) { return localAns(ql); }
     if (/\b(climate|flood|rain|cyclone|heat|drought|weather|monsoon|imd|landslide|crop)/.test(ql)) { return climateAns(ts); }
