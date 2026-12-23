@@ -284,6 +284,7 @@ LIVE_HEADLINE_SOURCES = [
 MARKET_SYMBOLS = {
     "NIFTY 50": "^NSEI",
     "CreditAccess Grameen": "CREDITACC.NS",
+    "Svatantra Microfin Limited": "SVATANTRA.NS",
     "Spandana Sphoorty": "SPANDANA.NS",
     "Fusion Finance": "FUSION.NS",
     "Satin Creditcare": "SATIN.NS",
@@ -301,7 +302,6 @@ MARKET_SYMBOLS = {
 
 COMPANY_PATTERNS = {
     "CreditAccess Grameen": r"creditaccess(?: grameen)?",
-    "Svatantra Microfin Limited": "SVATANTRA.NS",
     "Spandana Sphoorty": r"spandana(?: sphoorty)?",
     "Fusion Finance": r"fusion finance|fusion micro",
     "Satin Creditcare": r"satin creditcare|satin credit",
